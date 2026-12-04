@@ -12,6 +12,7 @@ import { currentPopup, previewPopup } from '../lib/popups.js';
 import { homeSections } from '../lib/home.js';
 import { withSrcset } from '../lib/media.js';
 import { siteOrigin, siteHost } from '../lib/site.js';
+import * as booking from '../lib/booking.js';
 import { issues as journalIssues, issueOf, entriesOf, journalName, slugYm, ymSlug, ymLabel, thisYm, releaseDay, JOURNAL_SECTIONS } from '../lib/journal.js';
 
 const r = Router();
@@ -510,6 +511,66 @@ r.post('/contact', contactLimiter, (req, res) => {
   if (!b.consent) return view('กรุณายืนยันการยินยอมให้เก็บข้อมูลส่วนบุคคลก่อนส่งข้อความ');
   db.prepare('INSERT INTO messages (name,email,phone,message) VALUES (?,?,?,?)').run(name, email, phone, message);
   res.redirect('/contact?sent=1');
+});
+
+// ---------- ระบบจองห้องประชุม ----------
+// ตารางการใช้ห้องรายวัน (ทุกห้อง) + ฟอร์มส่งคำขอ · แสดงเฉพาะชื่อการประชุมและหน่วยงาน ไม่แสดงชื่อ/เบอร์ผู้จอง
+const bookingLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false,
+  handler: (req, res) => renderRooms(req, res, req.body || {}, ['ส่งคำขอบ่อยเกินไป กรุณาลองใหม่ภายหลัง'], 429) });
+
+function renderRooms(req, res, form = {}, errors = [], status = 200) {
+  const today = booking.todayTH();
+  const pick = booking.validDay(req.query.date) ? req.query.date : booking.validDay(form.booking_date) ? form.booking_date : today;
+  const rooms = booking.activeRooms();
+  const list = booking.dayBookings(pick);
+  const rows = rooms.map((room) => ({
+    room,
+    items: list.filter((b) => b.room_id === room.id).map((b) => {
+      const s = Math.max(0, booking.slotOf(b.start_time)), e = booking.slotOf(b.end_time);
+      return { ...b, s, span: Math.max(1, (e < 0 ? booking.SLOTS : e) - s) };
+    }),
+  }));
+  const room = Number(form.room_id ?? req.query.room) || 0;
+  // กดช่องว่างบนตาราง → เติมเวลาเริ่ม และเวลาสิ้นสุดอีก 1 ชั่วโมงถัดไปให้
+  const st = booking.slotOf(String(req.query.start || ''));
+  const quick = st >= 0 && st < booking.SLOTS ? { start_time: booking.TIMES[st], end_time: booking.TIMES[Math.min(st + 2, booking.SLOTS)] } : {};
+  res.status(status).set('Cache-Control', 'no-store').render('public/booking', {
+    title: 'ระบบจองห้องประชุม', rows, day: pick, today, isPast: pick < today, prev: booking.addDays(pick, -1), next: booking.addDays(pick, 1),
+    weekday: booking.weekday(pick), maxDay: booking.addDays(today, booking.MAX_DAYS_AHEAD), times: booking.TIMES, slots: booking.SLOTS,
+    status: booking.STATUS, errors, ft: formToken(req, res),
+    form: { booking_date: pick < today ? today : pick, start_time: '', end_time: '', ...quick, ...form, room_id: rooms.some((x) => x.id === room) ? room : '' },
+  });
+}
+r.get('/meeting-rooms', (req, res) => renderRooms(req, res));
+r.post('/meeting-rooms', bookingLimiter, (req, res) => {
+  const b = req.body || {};
+  const fail = (errors) => renderRooms(req, res, b, errors, 400);
+  if (!checkFormToken(req)) return fail(['เซสชันหมดอายุ กรุณาส่งคำขออีกครั้ง']);
+  if (b.website) return res.redirect('/meeting-rooms'); // honeypot
+  const { values, errors } = booking.checkRequest(b);
+  if (!b.consent) errors.push('กรุณายืนยันการยินยอมให้เก็บข้อมูลส่วนบุคคลก่อนส่งคำขอ');
+  if (errors.length) return fail(errors);
+  const t = booking.createBooking(values, getSettings().booking_auto === '1');
+  res.redirect(`/meeting-rooms/b/${t}?new=1`);
+});
+
+// หน้าติดตามคำขอ (ลิงก์ลับของผู้จอง) — ไม่ให้เครื่องมือค้นหาเก็บ และไม่ส่งลิงก์นี้ต่อไปยังเว็บอื่น
+const privatePage = (res) => res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' });
+r.get('/meeting-rooms/b/:t', (req, res, next) => {
+  const b = booking.byToken(req.params.t);
+  if (!b) return next();
+  privatePage(res).render('public/booking-status', {
+    title: 'สถานะคำขอจองห้องประชุม', b, t: req.params.t, isNew: req.query.new === '1', canCancel: booking.cancellable(b),
+    status: booking.STATUS, weekday: booking.weekday(b.booking_date), ft: formToken(req, res), link: `${baseUrl(req)}/meeting-rooms/b/${req.params.t}`,
+  });
+});
+r.post('/meeting-rooms/b/:t/cancel', (req, res, next) => {
+  const b = booking.byToken(req.params.t);
+  if (!b) return next();
+  if (checkFormToken(req) && req.body?.sure && booking.cancellable(b)) {
+    db.prepare("UPDATE bookings SET status='cancelled', decided_by='ผู้จองยกเลิกเอง', decided_at=? WHERE id=?").run(booking.nowTH(), b.id);
+  }
+  privatePage(res).redirect(`/meeting-rooms/b/${req.params.t}`);
 });
 
 export default r;

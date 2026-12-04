@@ -9,6 +9,7 @@ import { backupSummary, writeBackup } from '../lib/backup.js';
 import { SCHOOL_COLORS } from '../lib/seed.js';
 import { HOME_SECTIONS, homeLayout } from '../lib/home.js';
 import { sessionOf } from '../lib/session.js';
+import { STATUS as BOOKING_STATUS, clashes, todayTH, nowTH, weekday, pendingCount } from '../lib/booking.js';
 import { parseFolder, folderLink, refresh as refreshDrive, status as driveStatus } from '../lib/gdrive.js';
 import {
   token, sha256, safeEqual, cookieOpts, cleanHtml, saveImage, removeImage, saveDoc, removeDoc, pics, docs, safeUrl,
@@ -47,6 +48,7 @@ function loadSession(req, res, next) {
   res.locals.csrf = req.csrf || '';
   res.locals.roles = ROLES;
   res.locals.can = (key) => canManage(req.user, key);
+  res.locals.pendingBookings = req.user ? pendingCount() : 0; // ตัวเลขบนเมนู "คำขอจองห้องประชุม"
   next();
 }
 r.use(loadSession);
@@ -343,6 +345,41 @@ r.post('/backup', requireAuth, requireAdmin, csrfCheck, async (req, res, next) =
     console.error('สร้างไฟล์สำรองไม่สำเร็จ:', e);
     res.destroy(e); // ตัดการดาวน์โหลด เบราว์เซอร์จะแจ้งว่าไฟล์ไม่สมบูรณ์
   }
+});
+
+// ---------- คำขอจองห้องประชุม (ผู้ใช้หลังบ้านทุกคน) ----------
+const BOOKING_TABS = {
+  pending: ['รออนุมัติ', "b.status='pending' AND b.booking_date>=?", 'b.booking_date, b.start_time'],
+  upcoming: ['กำลังจะถึง (ทุกสถานะ)', 'b.booking_date>=?', 'b.booking_date, b.start_time'],
+  past: ['ที่ผ่านมา', 'b.booking_date<?', 'b.booking_date DESC, b.start_time DESC'],
+};
+r.get('/bookings', requireAuth, (req, res) => {
+  const show = Object.hasOwn(BOOKING_TABS, req.query.show) ? req.query.show : 'pending';
+  const today = todayTH();
+  const [, where, order] = BOOKING_TABS[show];
+  const rows = db.prepare(`SELECT b.*, r.name room FROM bookings b LEFT JOIN rooms r ON r.id=b.room_id WHERE ${where} ORDER BY ${order} LIMIT 500`).all(today);
+  const counts = Object.fromEntries(Object.entries(BOOKING_TABS).map(([k, [, w]]) => [k, db.prepare(`SELECT COUNT(*) c FROM bookings b WHERE ${w}`).get(today).c]));
+  const msg = { approved: 'อนุมัติแล้ว', rejected: 'บันทึกว่าไม่อนุมัติแล้ว', cancelled: 'ยกเลิกการจองแล้ว', pending: 'ย้ายกลับไปรออนุมัติแล้ว' }[req.query.done] || '';
+  res.render('admin/bookings', { title: 'คำขอจองห้องประชุม', rows, show, tabs: BOOKING_TABS, counts, status: BOOKING_STATUS, weekday,
+    notice: msg, error: req.query.clash ? 'อนุมัติไม่ได้ — เวลาชนกับรายการอื่นที่อนุมัติหรือรออนุมัติอยู่ในห้องเดียวกัน ตรวจสอบรายการนั้นก่อน' : '' });
+});
+r.post('/bookings/:id/status', requireAuth, csrfCheck, (req, res) => {
+  const show = Object.hasOwn(BOOKING_TABS, req.body.show) ? req.body.show : 'pending';
+  const b = db.prepare('SELECT * FROM bookings WHERE id=?').get(Number(req.params.id) || 0);
+  const to = String(req.body.status || '');
+  if (!b || !Object.hasOwn(BOOKING_STATUS, to)) return res.redirect(`/admin/bookings?show=${show}`);
+  if (['pending', 'approved'].includes(to) && clashes(b.room_id, b.booking_date, b.start_time, b.end_time, b.id).length) {
+    return res.redirect(`/admin/bookings?show=${show}&clash=1#bk-${b.id}`);
+  }
+  const note = String(req.body.note ?? b.note ?? '').replace(/\r\n/g, '\n').trim().slice(0, 500);
+  db.prepare('UPDATE bookings SET status=?, note=?, decided_by=?, decided_at=? WHERE id=?')
+    .run(to, note, req.user.name || req.user.username, nowTH(), b.id);
+  res.redirect(`/admin/bookings?show=${show}&done=${to}#bk-${b.id}`);
+});
+r.post('/bookings/:id/delete', requireAuth, requireAdmin, csrfCheck, (req, res) => {
+  const show = Object.hasOwn(BOOKING_TABS, req.body.show) ? req.body.show : 'pending';
+  db.prepare('DELETE FROM bookings WHERE id=?').run(Number(req.params.id) || 0);
+  res.redirect(`/admin/bookings?show=${show}`);
 });
 
 // ---------- CRUD ทั่วไป ----------

@@ -219,3 +219,14 @@ form.dirty .ar-status{color:#8a5a00}
 .us-tbl td.act{white-space:normal}
 .us-act{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center;min-width:240px}
 .us-act form{display:flex;gap:6px;align-items:center}
+
+/* ---------- คำขอจองห้องประชุม ---------- */
+.bk-bar{display:flex;flex-wrap:wrap;gap:8px}
+.bk-tbl td{vertical-align:top}.bk-tbl .nowrap{white-space:nowrap}.bk-tbl .pre{white-space:pre-line}
+.bk-do{display:grid;gap:6px;min-width:230px;justify-items:end}.bk-do input{font-size:13.5px;padding:7px 10px}
+.bk-do span{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pill.bk-pending{background:#fff4e5;color:#9a3412}.pill.bk-approved{background:#e7f6ec;color:#166534}
+.pill.bk-rejected{background:#fdecec;color:#991b1b}.pill.bk-cancelled{background:#eef0f4;color:#6b7280}
+.bk-help{margin-top:14px;font-size:14px}
+.sb nav a .badge{display:inline-block;min-width:22px;text-align:center;background:var(--primary);color:#fff;border-radius:99px;font-size:12px;padding:0 7px;margin-left:6px}
+.sb nav a.on .badge{background:#fff;color:var(--primary)}

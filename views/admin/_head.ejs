@@ -27,6 +27,9 @@
       <a href="/admin/<%= k %>" class="<%= path === '/admin/' + k || path.startsWith('/admin/' + k + '/') ? 'on' : '' %>"><%= entities[k].title %></a>
     <% }) %>
     <% }) %>
+    <p>จองห้องประชุม</p>
+    <a href="/admin/bookings" class="<%= path.startsWith('/admin/bookings') ? 'on' : '' %>">คำขอจองห้องประชุม<% if (pendingBookings) { %><span class="badge" aria-label="รออนุมัติ <%= pendingBookings %> รายการ"><%= pendingBookings %></span><% } %></a>
+    <a href="/admin/rooms" class="<%= path === '/admin/rooms' || path.startsWith('/admin/rooms/') ? 'on' : '' %>"><%= entities.rooms.title %></a>
     <p>ระบบ</p>
     <% if (user.role === 'admin') { %>
     <a href="/admin/messages" class="<%= path.startsWith('/admin/messages') ? 'on' : '' %>"><%= entities.messages.title %></a>

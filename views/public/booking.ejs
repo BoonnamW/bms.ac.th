@@ -1,0 +1,125 @@
+<%- include('_head') %>
+<%- include('_pagehead', { heading: 'ระบบจองห้องประชุม', eyebrow: 'Meeting Room Booking', lead: 'ดูตารางการใช้ห้องประชุมของโรงเรียน และส่งคำขอจองห้องออนไลน์ สำหรับครูและบุคลากร', crumbs: [['ระบบบริการออนไลน์', '/portal'], ['จองห้องประชุม']] }) %>
+<%
+  var hours = times.slice(0, -1).filter(function (t) { return t.slice(3) === '00'; });
+  var dayLabel = weekday + 'ที่ ' + thDay(day);
+%>
+<section class="sec">
+  <div class="wrap two">
+    <div class="bk-main">
+      <form class="bk-days" method="get" action="/meeting-rooms" aria-label="เลือกวันที่">
+        <a class="btn btn-ghost btn-sm" href="/meeting-rooms?date=<%= prev %>" aria-label="วันก่อนหน้า"><%- icon('left', 16) %></a>
+        <label class="bk-pick"><span class="sr-only">วันที่</span><input type="date" name="date" value="<%= day %>" required></label>
+        <button class="btn btn-ghost btn-sm" type="submit">ดูตาราง</button>
+        <a class="btn btn-ghost btn-sm" href="/meeting-rooms?date=<%= next %>" aria-label="วันถัดไป"><%- icon('arrow', 16) %></a>
+        <% if (day !== today) { %><a class="btn btn-ghost btn-sm" href="/meeting-rooms">วันนี้</a><% } %>
+      </form>
+
+      <h2 class="bk-h"><%= dayLabel %></h2>
+      <% if (!rows.length) { %>
+        <div class="panel ev-empty big"><%- icon('building', 44) %><p>ยังไม่มีห้องประชุมที่เปิดให้จอง</p><small>เจ้าหน้าที่เพิ่มห้องได้ที่หลังบ้าน เมนู “ห้องประชุม”</small></div>
+      <% } else { %>
+      <div class="bk-scroll" tabindex="0" role="region" aria-label="ตารางการใช้ห้อง <%= dayLabel %>">
+        <div class="bk-table">
+          <div class="bk-row bk-head">
+            <div class="bk-room">ห้อง / เวลา</div>
+            <div class="bk-track"><% hours.forEach(function (h) { %><span class="bk-hr s-<%= times.indexOf(h) %>"><%= h.slice(0, 2) %>:00</span><% }) %></div>
+          </div>
+          <% rows.forEach(function (rw) { %>
+          <div class="bk-row">
+            <div class="bk-room"><a href="#room-<%= rw.room.id %>"><%= rw.room.name %></a><% if (rw.room.capacity) { %><small><%= rw.room.capacity %> คน</small><% } %></div>
+            <div class="bk-track">
+              <% if (!isPast) { for (var i = 0; i < slots; i++) { %><a class="bk-cell s-<%= i %>" href="/meeting-rooms?date=<%= day %>&amp;room=<%= rw.room.id %>&amp;start=<%= times[i] %>#book" aria-label="จอง<%= rw.room.name %> เวลา <%= times[i] %> น."></a><% } } %>
+              <% rw.items.forEach(function (b) { %>
+              <div class="bk-item <%= b.status %> s-<%= b.s %> bk-w-<%= b.span %>" title="<%= b.start_time %>–<%= b.end_time %> น. <%= b.title %><%= b.dept ? ' · ' + b.dept : '' %> (<%= status[b.status] %>)">
+                <b><%= b.start_time %>–<%= b.end_time %></b> <span><%= b.title %></span>
+              </div>
+              <% }) %>
+            </div>
+          </div>
+          <% }) %>
+        </div>
+      </div>
+      <p class="bk-legend muted small"><span class="bk-key approved"></span> อนุมัติแล้ว <span class="bk-key pending"></span> รออนุมัติ <span class="bk-key free"></span> ว่าง — กดช่องว่างเพื่อเริ่มจองเวลานั้น</p>
+
+      <% var any = rows.some(function (rw) { return rw.items.length; }); %>
+      <h3 class="bk-sub">รายการจองทั้งหมดของวันที่เลือก</h3>
+      <% if (!any) { %><p class="muted">ยังไม่มีการจองห้องใน<%= dayLabel %></p><% } else { %>
+      <ul class="bk-list">
+        <% rows.forEach(function (rw) { rw.items.forEach(function (b) { %>
+        <li><time><%= b.start_time %>–<%= b.end_time %> น.</time><span><b><%= b.title %></b><small><%= rw.room.name %><%= b.dept ? ' · ' + b.dept : '' %></small></span><span class="bk-pill <%= b.status %>"><%= status[b.status] %></span></li>
+        <% }) }) %>
+      </ul>
+      <% } %>
+      <% } %>
+
+      <% if (rows.length) { %>
+      <div class="panel bk-form" id="book">
+        <h2>ส่งคำขอจองห้องประชุม</h2>
+        <% if (errors.length) { %><div class="alert err" role="alert"><% if (errors.length === 1) { %><%= errors[0] %><% } else { %><ul><% errors.forEach(function (e) { %><li><%= e %></li><% }) %></ul><% } %></div><% } %>
+        <form method="post" action="/meeting-rooms#book" class="form">
+          <input type="hidden" name="_ft" value="<%= ft %>">
+          <div class="hp" aria-hidden="true"><label>เว็บไซต์ <input name="website" tabindex="-1" autocomplete="off"></label></div>
+          <label>ห้องประชุม *
+            <select name="room_id" required>
+              <option value="">— เลือกห้อง —</option>
+              <% rows.forEach(function (rw) { %><option value="<%= rw.room.id %>"<%= String(form.room_id) === String(rw.room.id) ? ' selected' : '' %>><%= rw.room.name %><%= rw.room.capacity ? ' (' + rw.room.capacity + ' คน)' : '' %></option><% }) %>
+            </select></label>
+          <div class="row3">
+            <label>วันที่ใช้ห้อง *<input type="date" name="booking_date" value="<%= form.booking_date %>" min="<%= today %>" max="<%= maxDay %>" required></label>
+            <label>เวลาเริ่ม *
+              <select name="start_time" required><option value="">—</option><% times.slice(0, -1).forEach(function (t) { %><option<%= form.start_time === t ? ' selected' : '' %>><%= t %></option><% }) %></select></label>
+            <label>เวลาสิ้นสุด *
+              <select name="end_time" required><option value="">—</option><% times.slice(1).forEach(function (t) { %><option<%= form.end_time === t ? ' selected' : '' %>><%= t %></option><% }) %></select></label>
+          </div>
+          <label>ชื่อการประชุม / กิจกรรม *<input name="title" required maxlength="150" value="<%= form.title || '' %>" placeholder="เช่น ประชุมกลุ่มสาระการเรียนรู้คณิตศาสตร์"></label>
+          <div class="row2">
+            <label>ชื่อ-นามสกุลผู้จอง *<input name="name" required maxlength="100" autocomplete="name" value="<%= form.name || '' %>"></label>
+            <label>กลุ่มสาระ / ฝ่าย / หน่วยงาน<input name="dept" maxlength="120" value="<%= form.dept || '' %>"></label>
+          </div>
+          <div class="row3">
+            <label>โทรศัพท์ *<input name="phone" required maxlength="30" inputmode="tel" autocomplete="tel" value="<%= form.phone || '' %>"></label>
+            <label>อีเมล<input type="email" name="email" maxlength="120" autocomplete="email" value="<%= form.email || '' %>"></label>
+            <label>จำนวนผู้เข้าร่วม (คน)<input type="number" name="attendees" min="0" max="9999" value="<%= form.attendees || '' %>"></label>
+          </div>
+          <label>อุปกรณ์ / สิ่งที่ต้องการเพิ่มเติม<textarea name="needs" rows="3" maxlength="1000" placeholder="เช่น โปรเจกเตอร์ ไมโครโฟน 2 ตัว จัดโต๊ะแบบตัว U อาหารว่าง"><%= form.needs || '' %></textarea></label>
+          <label class="consent"><input type="checkbox" name="consent" value="1" required<%= form.consent ? ' checked' : '' %>>
+            <span>ข้าพเจ้ายินยอมให้โรงเรียนเก็บชื่อและเบอร์ติดต่อเพื่อจัดการการจองห้อง ตาม<a href="/p/privacy-policy" target="_blank" rel="noopener">นโยบายความเป็นส่วนตัว</a> *</span></label>
+          <button class="btn btn-primary" type="submit">ส่งคำขอจอง <%- icon('arrow', 18) %></button>
+        </form>
+      </div>
+
+      <h2 class="bk-h">ห้องประชุมของโรงเรียน</h2>
+      <div class="bk-rooms">
+        <% rows.forEach(function (rw) { var rm = rw.room; %>
+        <article class="panel bk-roomcard" id="room-<%= rm.id %>">
+          <% if (rm.image) { %><img src="/uploads/<%= rm.image %>" alt="<%= rm.name %>" loading="lazy"><% } %>
+          <h3><%= rm.name %></h3>
+          <ul class="bk-facts">
+            <% if (rm.building) { %><li><%- icon('pin', 16) %> <%= rm.building %></li><% } %>
+            <li><%- icon('users', 16) %> <%= rm.capacity ? 'รับได้ ' + rm.capacity + ' คน' : 'ไม่ระบุความจุ' %></li>
+            <% if (rm.equipment) { %><li><%- icon('monitor', 16) %> <%= rm.equipment %></li><% } %>
+          </ul>
+          <% if (rm.detail) { %><p class="muted small bk-pre"><%= rm.detail %></p><% } %>
+          <a class="btn btn-ghost btn-sm" href="/meeting-rooms?date=<%= isPast ? today : day %>&amp;room=<%= rm.id %>#book">จองห้องนี้</a>
+        </article>
+        <% }) %>
+      </div>
+      <% } %>
+    </div>
+    <aside class="side">
+      <h3>ขั้นตอนการจอง</h3>
+      <ol class="bk-steps">
+        <li>ดูตารางว่าห้องว่างหรือไม่ แล้วกดช่องว่าง หรือกรอกแบบฟอร์ม</li>
+        <li>ส่งคำขอ — ระบบไม่รับคำขอที่เวลาชนกับรายการอื่น</li>
+        <li><%= S.booking_auto === '1' ? 'คำขอได้รับอนุมัติทันที' : 'เจ้าหน้าที่ตรวจสอบและอนุมัติ' %> ติดตามสถานะหรือยกเลิกได้จากลิงก์ที่ได้รับหลังส่งคำขอ</li>
+      </ol>
+      <% if (S.booking_rules) { %>
+      <h3>ข้อปฏิบัติ</h3>
+      <ul class="bk-rules"><% S.booking_rules.split(/\s*[·\n]\s*/).filter(Boolean).forEach(function (x) { %><li><%= x %></li><% }) %></ul>
+      <% } %>
+      <p class="muted small">สอบถามเพิ่มเติม<% if (S.phone) { %> โทร <a href="tel:<%= S.phone.replace(/[^\d+]/g, '') %>"><%= S.phone %></a><% } %></p>
+    </aside>
+  </div>
+</section>
+<%- include('_foot') %>

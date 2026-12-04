@@ -1,0 +1,51 @@
+<%- include('_head') %>
+<% if (notice) { %><div class="alert ok"><%= notice %></div><% } %>
+<% if (error) { %><div class="alert err"><%= error %></div><% } %>
+<p class="bar bk-bar">
+  <% Object.keys(tabs).forEach(function (k) { %><a class="btn <%= k === show ? '' : 'ghost' %>" href="/admin/bookings?show=<%= k %>"><%= tabs[k][0] %> (<%= counts[k] %>)</a> <% }) %>
+  <a class="btn ghost" href="/meeting-rooms" target="_blank" rel="noopener">ตารางห้อง / จองแทน ↗</a>
+  <a class="btn ghost" href="/admin/rooms">จัดการห้องประชุม</a>
+</p>
+<div class="tablewrap">
+<table class="tbl bk-tbl">
+  <thead><tr><th>วันเวลา</th><th>ห้อง</th><th>การประชุม / กิจกรรม</th><th>ผู้จอง</th><th>สถานะ</th><th class="r">จัดการ</th></tr></thead>
+  <tbody>
+  <% if (!rows.length) { %><tr><td colspan="6" class="none"><%= show === 'pending' ? 'ไม่มีคำขอที่รออนุมัติ' : 'ยังไม่มีข้อมูล' %></td></tr><% } %>
+  <% rows.forEach(function (b) { %>
+    <tr id="bk-<%= b.id %>">
+      <td class="nowrap"><b><%= thDay(b.booking_date, 'short') %></b><br><small class="muted"><%= weekday(b.booking_date) %></small><br><%= b.start_time %>–<%= b.end_time %> น.</td>
+      <td><%= b.room || '(ห้องถูกลบ)' %></td>
+      <td><b><%= b.title %></b>
+        <% if (b.attendees) { %><br><small class="muted">ผู้เข้าร่วม <%= b.attendees %> คน</small><% } %>
+        <% if (b.needs) { %><br><small class="muted pre">ต้องการ: <%= b.needs %></small><% } %></td>
+      <td><%= b.name %><% if (b.dept) { %><br><small class="muted"><%= b.dept %></small><% } %>
+        <br><small><a href="tel:<%= String(b.phone || '').replace(/[^\d+]/g, '') %>"><%= b.phone %></a></small>
+        <% if (b.email) { %><br><small><a href="mailto:<%= b.email %>"><%= b.email %></a></small><% } %></td>
+      <td><span class="pill bk-<%= b.status %>"><%= status[b.status] || b.status %></span>
+        <% if (b.decided_by) { %><br><small class="muted"><%= b.decided_by %></small><% } %>
+        <br><small class="muted">ส่งคำขอ <%= thDateTime(b.created_at) %></small></td>
+      <td class="r">
+        <form method="post" action="/admin/bookings/<%= b.id %>/status" class="bk-do">
+          <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="show" value="<%= show %>">
+          <input name="note" maxlength="500" value="<%= b.note || '' %>" placeholder="หมายเหตุถึงผู้จอง (ไม่บังคับ)" aria-label="หมายเหตุถึงผู้จอง">
+          <span>
+            <% if (b.status !== 'approved') { %><button class="btn sm" name="status" value="approved">อนุมัติ</button><% } %>
+            <% if (b.status === 'pending') { %><button class="btn sm ghost" name="status" value="rejected">ไม่อนุมัติ</button><% } %>
+            <% if (b.status === 'approved') { %><button class="btn sm ghost" name="status" value="cancelled">ยกเลิก</button><% } %>
+            <% if (b.status !== 'pending' && b.status !== 'approved') { %><button class="btn sm ghost" name="status" value="<%= b.status %>">บันทึกหมายเหตุ</button><% } %>
+          </span>
+        </form>
+        <% if (user.role === 'admin') { %>
+        <form method="post" action="/admin/bookings/<%= b.id %>/delete" data-confirm="ลบคำขอนี้ออกจากระบบถาวร? (ถ้าต้องการเพียงยกเลิก ให้กด “ยกเลิก” แทน)">
+          <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="show" value="<%= show %>"><button class="del">ลบ</button>
+        </form>
+        <% } %>
+      </td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+<p class="muted bk-help">หมายเหตุที่ใส่จะแสดงให้ผู้จองเห็นในหน้าติดตามคำขอ · ระบบไม่ให้อนุมัติรายการที่เวลาชนกับรายการอื่นในห้องเดียวกัน
+  · ตั้งค่าให้อนุมัติอัตโนมัติ และข้อปฏิบัติในการจอง ได้ที่ ตั้งค่าเว็บไซต์ → ระบบจองห้องประชุม</p>
+<%- include('_foot') %>

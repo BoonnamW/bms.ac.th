@@ -1,0 +1,37 @@
+<%- include('_head') %>
+<%- include('_pagehead', { heading: 'สถานะคำขอจองห้องประชุม', eyebrow: 'Booking Status', lead: '', crumbs: [['จองห้องประชุม', '/meeting-rooms'], ['สถานะคำขอ']] }) %>
+<section class="sec">
+  <div class="wrap bk-status">
+    <% if (isNew) { %>
+    <div class="alert ok" role="status"><b>ส่งคำขอเรียบร้อยแล้ว</b> — <%= b.status === 'approved' ? 'ได้รับอนุมัติแล้ว ใช้ห้องได้ตามวันเวลาด้านล่าง' : 'เจ้าหน้าที่จะตรวจสอบและอนุมัติ กลับมาดูสถานะได้ที่หน้านี้' %></div>
+    <div class="panel bk-keep">
+      <p><%- icon('lock', 18) %> <b>บันทึกลิงก์นี้ไว้</b> (เช่น ส่งเข้า LINE ของตัวเอง หรือคั่นหน้า) — ใช้ดูสถานะและยกเลิกการจอง ลิงก์นี้แสดงครั้งเดียว และผู้ที่มีลิงก์ยกเลิกการจองได้</p>
+      <div class="copybox"><code><%= link %></code><button type="button" class="btn btn-ghost btn-sm" data-copy="<%= link %>">คัดลอก</button></div>
+    </div>
+    <% } %>
+    <article class="panel">
+      <p><span class="bk-pill big <%= b.status %>"><%= status[b.status] || b.status %></span></p>
+      <h2 class="bk-title"><%= b.title %></h2>
+      <dl class="bk-dl">
+        <div><dt>ห้อง</dt><dd><%= b.room || 'ห้องที่ถูกลบแล้ว' %><%= b.building ? ' · ' + b.building : '' %></dd></div>
+        <div><dt>วันที่</dt><dd><%= weekday %>ที่ <%= thDay(b.booking_date) %></dd></div>
+        <div><dt>เวลา</dt><dd><%= b.start_time %>–<%= b.end_time %> น.</dd></div>
+        <div><dt>ผู้จอง</dt><dd><%= b.name %><%= b.dept ? ' · ' + b.dept : '' %></dd></div>
+        <% if (b.attendees) { %><div><dt>ผู้เข้าร่วม</dt><dd><%= b.attendees %> คน</dd></div><% } %>
+        <% if (b.needs) { %><div><dt>ต้องการเพิ่มเติม</dt><dd class="bk-pre"><%= b.needs %></dd></div><% } %>
+        <% if (b.note) { %><div><dt>หมายเหตุจากเจ้าหน้าที่</dt><dd class="bk-pre"><%= b.note %></dd></div><% } %>
+      </dl>
+      <div class="bk-acts">
+        <a class="btn btn-ghost" href="/meeting-rooms?date=<%= b.booking_date %>"><%- icon('calendar', 18) %> ดูตารางวันนั้น</a>
+        <% if (canCancel) { %>
+        <form method="post" action="/meeting-rooms/b/<%= t %>/cancel">
+          <input type="hidden" name="_ft" value="<%= ft %>">
+          <label class="consent"><input type="checkbox" name="sure" value="1" required><span>ยืนยันว่าไม่ใช้ห้องแล้ว</span></label>
+          <button class="btn btn-ghost bk-cancel" type="submit"><%- icon('x', 18) %> ยกเลิกการจองนี้</button>
+        </form>
+        <% } %>
+      </div>
+    </article>
+  </div>
+</section>
+<%- include('_foot') %>

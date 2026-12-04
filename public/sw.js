@@ -45,7 +45,8 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith('/admin') || url.pathname.startsWith('/api/') || url.pathname.endsWith('.ics')) return;
+  // ไม่เก็บหน้าหลังบ้าน และหน้าติดตามคำขอจองห้อง (ลิงก์ลับของผู้จอง) ไว้ในเครื่อง
+  if (url.pathname.startsWith('/admin') || url.pathname.startsWith('/api/') || url.pathname.startsWith('/meeting-rooms/b/') || url.pathname.endsWith('.ics')) return;
   if (req.mode === 'navigate') return e.respondWith(networkFirst(req, PAGES, 40));
   if (url.searchParams.has('v') || url.pathname.startsWith('/fonts/')) return e.respondWith(cacheFirst(req, ASSETS, 120));
   if (/\.(css|js|png|jpe?g|webp|gif|svg|woff2?)$/i.test(url.pathname)) e.respondWith(networkFirst(req, ASSETS, 120));
