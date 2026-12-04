@@ -1,4 +1,4 @@
-<%# เผยแพร่ผลงาน: ซ้าย = ผลงาน 1 นวัตกรรม 1 ห้องเรียน (ปีล่าสุดก่อน 4 รายการ) · ขวา = วิดีโอโรงเรียน (4 รายการแรก) — จัดการที่หลังบ้าน %>
+<%# เผยแพร่ผลงาน: ซ้าย = ผลงาน 1 นวัตกรรม 1 ห้องเรียน (ปีล่าสุดก่อน 6 รายการ รายการละบรรทัดเดียว) · ขวา = วิดีโอโรงเรียน (4 รายการแรก) — จัดการที่หลังบ้าน %>
 <% if (innovations.length || videos.length) { %>
 <section class="sec<%= alt ? ' sec-alt' : '' %>">
   <div class="wrap">
@@ -10,8 +10,8 @@
         <div class="wk-h"><span class="wk-ic"><%- icon('bulb', 22) %></span><h3>ผลงาน 1 นวัตกรรม 1 ห้องเรียน</h3><a class="more" href="/innovations">ดูทั้งหมด <%- icon('arrow', 16) %></a></div>
         <% if (innovations.length) { %>
         <ul class="wk-list">
-          <% innovations.forEach(function (x) { var sub = [x.grp, x.owner].filter(Boolean).join(' · '); %>
-          <li><a class="wk-row" href="/innovations#i<%= x.id %>" title="<%= x.title %>"><span class="wk-y">พ.ศ. <%= x.year %></span><span class="wk-t"><b><%= x.title %></b><% if (sub) { %><small><%= sub %></small><% } %></span></a></li>
+          <% innovations.forEach(function (x) { var sub = x.grp || x.owner; %>
+          <li><a class="wk-row wk-one" href="/innovations#i<%= x.id %>" title="<%= x.title %><%= sub ? ' · ' + sub : '' %>"><span class="wk-y">พ.ศ. <%= x.year %></span><b class="wk-n"><%= x.title %></b><% if (sub) { %><small class="wk-g"><%= sub %></small><% } %></a></li>
           <% }) %>
         </ul>
         <% } else { %><p class="wk-empty">ยังไม่มีผลงานที่เผยแพร่</p><% } %>

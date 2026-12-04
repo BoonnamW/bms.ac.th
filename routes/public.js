@@ -237,7 +237,7 @@ r.get('/', (req, res) => {
   });
   // เผยแพร่ผลงาน: ซ้าย = ผลงาน 1 นวัตกรรม 1 ห้องเรียน · ขวา = วิดีโอโรงเรียน
   if (on.has('works')) Object.assign(v, {
-    innovations: all(`SELECT id, title, owner, grp, year FROM innovations WHERE published=1 ORDER BY ${INNOV_ORDER} LIMIT 4`),
+    innovations: all(`SELECT id, title, owner, grp, year FROM innovations WHERE published=1 ORDER BY ${INNOV_ORDER} LIMIT 6`), // บรรทัดเดียว 6 รายการ ≈ ความสูงวิดีโอ 4 รายการ
     videos: all(`SELECT id, title, url, video_date FROM videos WHERE published=1 ORDER BY ${VIDEO_ORDER} LIMIT 4`).map(videoCard).filter((x) => x.yt),
   });
   res.render('public/home', v);
