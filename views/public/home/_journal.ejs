@@ -1,0 +1,13 @@
+<% if (journal.length) { %>
+<section class="sec<%= alt ? ' sec-alt' : '' %>">
+  <div class="wrap">
+    <div class="sec-h">
+      <div><h2><%= journalName %></h2><p class="en">School Newsletter · E-Book</p></div>
+      <a class="more" href="/journal">ดูทั้งหมด <%- icon('arrow', 16) %></a>
+    </div>
+    <div class="jgrid jgrid-home">
+      <% journal.forEach(function (x) { %><%- include('../_jcard', { x: x, name: journalName, editor: false }) %><% }) %>
+    </div>
+  </div>
+</section>
+<% } %>

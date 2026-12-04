@@ -47,19 +47,7 @@
     <% years.forEach(function (g) { %>
     <h2 class="jyear">พ.ศ. <%= g.y %></h2>
     <div class="jgrid">
-      <% g.items.forEach(function (x) { %>
-      <a class="jcard" href="<%= href(x) %>"<%- ext(x) %>>
-        <span class="jbook<%= x.link ? ' ext' : '' %>" aria-hidden="true">
-          <span class="jb-top"><b><%= name %></b><small><%= x.label %></small></span>
-          <span class="jb-img"><% if (x.cover) { %><img src="<%= upl(x.cover) %>" alt="" loading="lazy"><% } %><%- icon('bookopen', 30) %></span>
-          <span class="jb-foot"><%= x.link ? 'E-Book' : (x.number ? 'ฉบับที่ ' + x.number : S.school_name) %></span>
-        </span>
-        <span class="jcard-m"><b><%= x.label %></b><small><%= sub(x) %></small>
-          <% if (!x.isPublic) { %><span class="jbadge <%= x.status === 'hidden' ? 'off' : 'wait' %>"><%= x.status === 'hidden' ? 'ซ่อนอยู่' : 'เผยแพร่ ' + thDay(x.release, 'short') %></span><% } %>
-          <% if (x.link && editor) { %><span class="jbadge">ลิงก์ภายนอก</span><% } %>
-        </span>
-      </a>
-      <% }) %>
+      <% g.items.forEach(function (x) { %><%- include('_jcard', { x: x, name: name, editor: editor }) %><% }) %>
     </div>
     <% }) %>
 

@@ -230,6 +230,7 @@ r.get('/', (req, res) => {
     awardCounts: Object.fromEntries(all('SELECT owner, COUNT(*) n FROM awards WHERE published=1 GROUP BY owner').map((x) => [x.owner, x.n])),
     owners: AWARD_OWNERS, awardLevels: AWARD_LEVELS, awardIcons: AWARD_ICONS,
   });
+  if (on.has('journal')) Object.assign(v, { journal: journalIssues().slice(0, 6), journalName: journalName() }); // เล่มที่เผยแพร่แล้ว ใหม่สุดก่อน
   if (on.has('gallery')) Object.assign(v, {
     albums: all('SELECT * FROM albums WHERE published=1 ORDER BY album_date DESC, id DESC LIMIT 12').map(albumCard).filter((a) => a.image),
     gallery: all('SELECT * FROM gallery ORDER BY sort, id LIMIT 12'),

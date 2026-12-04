@@ -925,3 +925,28 @@ html.hc .nav-top small,html.hc .en,html.hc .q-t small{color:#000}
   .popup-b{padding:16px 18px 20px}
   .popup-btns .btn{flex:1}
 }
+
+/* ===== ปกเล่มวารสาร (ชั้นหนังสือ /journal และหน้าแรก) — ใช้ร่วมกันจาก views/public/_jcard.ejs ===== */
+.jgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:26px 22px}
+.jcard{display:grid;gap:10px;color:inherit}
+.jcard:hover .jbook{transform:translateY(-6px) rotate(-1deg);box-shadow:0 22px 40px rgba(60,20,38,.22)}
+.jcard-m b{display:block;font:600 1rem/1.35 var(--f-head);color:var(--ink)}
+.jcard-m small{display:block;font-size:.8rem;color:var(--muted)}
+.jbadge{display:inline-block;margin-top:4px;padding:1px 10px;border-radius:99px;font:500 .72rem/1.6 var(--f-head);background:var(--accent-l);color:var(--accent-d)}
+.jbadge.wait{background:var(--primary-l);color:var(--primary-d)}.jbadge.off{background:#eee;color:#555}
+/* ปกเล่มย่อ (สร้างจาก CSS ล้วน) */
+.jbook{position:relative;aspect-ratio:1/1.414;border-radius:4px 10px 10px 4px;overflow:hidden;background:#fff;display:flex;flex-direction:column;
+  box-shadow:0 10px 24px rgba(60,20,38,.16),inset 4px 0 0 rgba(0,0,0,.06);transition:.3s;container-type:inline-size}
+.jbook::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7%;background:linear-gradient(90deg,rgba(0,0,0,.14),rgba(255,255,255,.18) 60%,transparent);z-index:2}
+.jb-top{padding:7cqw 8cqw 3cqw;background:var(--dark);color:#fff}
+.jb-top b{display:block;font:700 12.5cqw/1.05 var(--f-head);color:var(--primary-lt)}
+.jb-top small{display:block;margin-top:2cqw;font-size:5.6cqw;opacity:.9}
+.jb-img{flex:1;position:relative;background:linear-gradient(135deg,var(--primary-l),var(--primary-m));display:grid;place-items:center;color:var(--primary)}
+.jb-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.jb-img img+.ic{display:none}
+.jb-foot{padding:3cqw 8cqw;font:500 5cqw var(--f-head);color:var(--dark);background:#fff;border-top:2cqw solid var(--primary)}
+.jbook.ext .jb-top{background:var(--primary-d)}
+.jbook.ext .jb-top b{color:#fff}
+.jgrid-home{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width:1100px){.jgrid-home{grid-template-columns:repeat(4,minmax(0,1fr))}.jgrid-home .jcard:nth-child(n+5){display:none}}
+@media (max-width:860px){.jgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}}
