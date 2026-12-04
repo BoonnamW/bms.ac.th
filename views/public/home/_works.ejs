@@ -11,7 +11,7 @@
         <% if (innovations.length) { %>
         <ul class="wk-list">
           <% innovations.forEach(function (x) { var sub = [x.grp, x.owner].filter(Boolean).join(' · '); %>
-          <li><a class="wk-row" href="/innovations#i<%= x.id %>"><span class="wk-y">พ.ศ. <%= x.year %></span><span class="wk-t"><b><%= x.title %></b><% if (sub) { %><small><%= sub %></small><% } %></span></a></li>
+          <li><a class="wk-row" href="/innovations#i<%= x.id %>" title="<%= x.title %>"><span class="wk-y">พ.ศ. <%= x.year %></span><span class="wk-t"><b><%= x.title %></b><% if (sub) { %><small><%= sub %></small><% } %></span></a></li>
           <% }) %>
         </ul>
         <% } else { %><p class="wk-empty">ยังไม่มีผลงานที่เผยแพร่</p><% } %>
@@ -21,7 +21,7 @@
         <% if (videos.length) { %>
         <ul class="wk-list">
           <% videos.forEach(function (x) { %>
-          <li><a class="wk-row" href="/videos?v=<%= x.id %>"><span class="wk-th"><img src="<%= x.thumb %>" alt="" loading="lazy"><%- icon('play', 22) %></span><span class="wk-t"><b><%= x.title %></b><% if (x.video_date) { %><small><%= thDay(x.video_date, 'short') %></small><% } %></span></a></li>
+          <li><a class="wk-row" href="/videos?v=<%= x.id %>" title="<%= x.title %>"><span class="wk-th"><img src="<%= x.thumb %>" alt="" loading="lazy"><%- icon('play', 22) %></span><span class="wk-t"><b><%= x.title %></b><% if (x.video_date) { %><small><%= thDay(x.video_date, 'short') %></small><% } %></span></a></li>
           <% }) %>
         </ul>
         <% } else { %><p class="wk-empty">ยังไม่มีวิดีโอ</p><% } %>
