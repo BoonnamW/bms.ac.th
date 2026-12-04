@@ -372,6 +372,33 @@ h1,h2,h3,h4{font-family:var(--f-head);line-height:1.3;font-weight:600}
 .gal-item:hover img{transform:scale(1.07)}
 .gal-cap{position:absolute;left:0;right:0;bottom:0;padding:48px 16px 0;border-bottom:14px solid transparent;color:#fff;font:500 .95rem/1.45 var(--f-head);text-shadow:0 1px 2px rgba(0,0,0,.3);background:linear-gradient(transparent,rgba(0,0,0,.78)) border-box;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
+/* ---------- เมนูภาพ (หน้าแรก): ภาพแนวตั้งเรียงเต็มแถว ฉาบสีประจำโรงเรียน — ชี้แล้วการ์ดขยายออก สีจางลง และแสดงคำอธิบาย ---------- */
+.pmenu{display:flex;gap:12px;height:clamp(380px,36vw,480px)}
+.pm{position:relative;flex:1 1 0;min-width:0;display:block;border-radius:18px;overflow:hidden;color:#fff;background:var(--dark);isolation:isolate;transition:flex-grow .6s cubic-bezier(.2,.8,.2,1)}
+.pm>img,.pm>.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.04);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.pm::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;transition:opacity .5s;
+  background:linear-gradient(to top,color-mix(in srgb,var(--primary-d) 84%,transparent),color-mix(in srgb,var(--primary) 28%,transparent) 48%,color-mix(in srgb,var(--primary) 18%,transparent))}
+.pm-b{position:absolute;inset:auto 0 0;z-index:2;display:grid;justify-items:start;gap:6px;padding:22px 20px}
+.pm-b b{font:600 clamp(1rem,.7rem + .6vw,1.25rem)/1.35 var(--f-head);text-shadow:0 1px 3px rgba(0,0,0,.3)}
+.pm-b small{font-size:.86rem;line-height:1.5;opacity:0;max-height:0;overflow:hidden;transition:opacity .4s,max-height .5s}
+.pm-go{display:grid;place-items:center;width:34px;height:34px;margin-top:4px;border-radius:50%;background:#fff;color:var(--primary-d);opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s}
+.pm:hover,.pm:focus-visible{flex-grow:2.2}
+.pm:hover::before,.pm:focus-visible::before{opacity:.6}
+.pm:hover>img,.pm:focus-visible>img{transform:scale(1.1)}
+.pm:hover .pm-b small,.pm:focus-visible .pm-b small{opacity:.95;max-height:4.5em}
+.pm:hover .pm-go,.pm:focus-visible .pm-go{opacity:1;transform:none}
+.pm:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+/* แท็บเล็ต/มือถือ: การ์ดขนาดคงที่ ปัดเลื่อนดู · จอสัมผัสแสดงคำอธิบายตลอด */
+@media (max-width:860px){
+  .pmenu{height:auto;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}
+  .pmenu::-webkit-scrollbar{display:none}
+  .pm{flex:none;width:clamp(200px,40vw,280px);aspect-ratio:3/5;scroll-snap-align:start}
+  .pm:hover,.pm:focus-visible{flex-grow:0}
+  .pm-go{display:none}
+}
+@media (max-width:640px){.pm{width:62vw}}
+@media (max-width:860px),(hover:none){.pm-b small{opacity:.92;max-height:4.5em}}
+
 /* ---------- tour / data center ---------- */
 .tour{position:relative;border-radius:20px;overflow:hidden;min-height:330px;display:flex;align-items:flex-end;color:#fff;background:var(--dark)}
 .tour-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}

@@ -224,6 +224,7 @@ r.get('/', (req, res) => {
   if (on.has('programs')) Object.assign(v, {
     programs: all('SELECT * FROM programs ORDER BY sort, id LIMIT 4'), highlights: all('SELECT * FROM highlights ORDER BY sort, id LIMIT 6'),
   });
+  if (on.has('picmenu')) v.picmenu = all('SELECT * FROM picmenu WHERE active=1 ORDER BY sort, id LIMIT 6');
   // ผลงานทุกประเภทรวมเป็นรายการเดียว (ป้ายบอกว่าเป็นผลงานโรงเรียน ครู หรือนักเรียน)
   if (on.has('awards')) Object.assign(v, {
     awards: all(`SELECT * FROM awards WHERE published=1 ORDER BY ${AWARD_ORDER} LIMIT 8`).map(awardCard),
