@@ -1,0 +1,39 @@
+<%- include('_head') %>
+<%- include('_pagehead', { heading: 'วิดีโอโรงเรียน', eyebrow: 'School Videos', lead: 'วิดีโอกิจกรรมและผลงานของ' + S.school_name,
+  crumbs: [['เผยแพร่ผลงาน', '/innovations'], ['วิดีโอโรงเรียน']] }) %>
+<section class="sec">
+  <div class="wrap">
+    <% if (editor) { %><div class="wk-tools"><a class="btn btn-primary btn-sm" href="/admin/videos/new"><%- icon('plus', 15) %> เพิ่มวิดีโอ</a></div><% } %>
+    <% if (!cur) { %>
+    <div class="panel ev-empty big"><%- icon('play', 44) %><p>ยังไม่มีวิดีโอ</p></div>
+    <% } else { %>
+    <%# วิดีโอที่เลือก: แสดงรูปตัวอย่างก่อน — โหลดตัวเล่นจาก YouTube (ไม่เก็บคุกกี้) เมื่อผู้ชมกดเล่นเท่านั้น %>
+    <div class="vd-main">
+      <div class="vplay">
+        <img src="<%= cur.thumb %>" alt="">
+        <button type="button" class="vplay-btn" data-video="<%= cur.embed %>" data-title="<%= cur.title %>"><%- icon('play', 64) %><span class="sr-only">เล่นวิดีโอ <%= cur.title %></span></button>
+      </div>
+      <div class="vd-info">
+        <h2><%= cur.title %></h2>
+        <% if (cur.video_date) { %><p class="muted"><%- icon('calendar', 15) %> <%= thDay(cur.video_date) %></p><% } %>
+        <% if (cur.detail) { %><p class="ino-d"><%= cur.detail %></p><% } %>
+        <p class="small muted">ตัวเล่นวิดีโอโหลดจาก YouTube เมื่อกดเล่น ·
+          <a href="https://www.youtube.com/watch?v=<%= cur.yt %>" target="_blank" rel="noopener">เปิดใน YouTube<span class="sr-only"> (เปิดหน้าต่างใหม่)</span></a></p>
+        <% if (editor) { %><p><a class="btn btn-ghost btn-sm" href="/admin/videos/<%= cur.id %>"><%- icon('edit', 15) %> แก้ไขวิดีโอนี้</a></p><% } %>
+      </div>
+    </div>
+    <% if (list.length > 1) { %>
+    <h2 class="wk-year">วิดีโอทั้งหมด</h2>
+    <ul class="vd-grid">
+      <% list.forEach(function (x) { var on = x.id === cur.id; %>
+      <li><a class="vd-card<%= on ? ' on' : '' %>" href="/videos?v=<%= x.id %>"<% if (on) { %> aria-current="true"<% } %>>
+        <span class="wk-th"><img src="<%= x.thumb %>" alt="" loading="lazy"><%- icon('play', 26) %></span>
+        <b><%= x.title %></b><% if (x.video_date) { %><small><%= thDay(x.video_date, 'short') %></small><% } %>
+      </a></li>
+      <% }) %>
+    </ul>
+    <% } %>
+    <% } %>
+  </div>
+</section>
+<%- include('_foot') %>

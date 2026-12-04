@@ -1,0 +1,41 @@
+<%- include('_head') %>
+<%- include('_pagehead', { heading: 'ผลงาน 1 นวัตกรรม 1 ห้องเรียน', eyebrow: 'Innovations',
+  lead: 'ผลงานนวัตกรรมของนักเรียนแต่ละห้องเรียน จากกิจกรรมลดเวลาเรียน เพิ่มเวลารู้ — เรียงตามปีการศึกษา',
+  crumbs: [['เผยแพร่ผลงาน', '/innovations'], ['ผลงาน 1 นวัตกรรม 1 ห้องเรียน']] }) %>
+<section class="sec">
+  <div class="wrap">
+    <% if (editor || S.works_site) { %>
+    <div class="wk-tools">
+      <% if (S.works_site) { %><a class="btn btn-ghost btn-sm" href="<%= S.works_site %>" target="_blank" rel="noopener"><%- icon('external', 15) %> เว็บไซต์รวมผลงานเพิ่มเติม<span class="sr-only"> (เปิดหน้าต่างใหม่)</span></a><% } %>
+      <a class="btn btn-ghost btn-sm" href="/videos"><%- icon('play', 15) %> วิดีโอโรงเรียน</a>
+      <% if (editor) { %><a class="btn btn-primary btn-sm" href="/admin/innovations/new"><%- icon('plus', 15) %> เพิ่มผลงาน</a><% } %>
+    </div>
+    <% } %>
+    <% if (!years.length) { %>
+    <div class="panel ev-empty big"><%- icon('bulb', 44) %><p>ยังไม่มีผลงานที่เผยแพร่</p></div>
+    <% } %>
+    <% years.forEach(function (g) { %>
+    <h2 class="wk-year">ปีการศึกษา <%= g.year %></h2>
+    <ul class="ino-list">
+      <% g.items.forEach(function (x) { var sub = [x.grp, x.owner].filter(Boolean).join(' · '); %>
+      <li class="ino" id="i<%= x.id %>">
+        <% if (x.image) { %><img class="ino-img" src="<%= x.image %>" alt="" loading="lazy"><% } %>
+        <div class="ino-b">
+          <h3><%= x.title %></h3>
+          <% if (sub) { %><p class="ino-s"><%= sub %></p><% } %>
+          <% if (x.detail) { %><p class="ino-d"><%= x.detail %></p><% } %>
+          <% if (x.link || x.files.length || editor) { %>
+          <div class="ino-a">
+            <% if (x.link) { %><a class="btn btn-primary btn-sm" href="<%= x.link %>"<% if (x.ext) { %> target="_blank" rel="noopener"<% } %>><%- icon(x.ext ? 'external' : 'arrow', 15) %> เปิดผลงาน<% if (x.ext) { %><span class="sr-only"> (เปิดหน้าต่างใหม่)</span><% } %></a><% } %>
+            <% x.files.forEach(function (d) { if (d.ext === 'pdf') { %><a class="btn btn-ghost btn-sm" href="/uploads/<%= d.f %>" target="_blank" rel="noopener"><%- icon('file', 15) %> <%= d.n %></a><% } else { %><a class="btn btn-ghost btn-sm" href="/uploads/<%= d.f %>" download="<%= d.n %>"><%- icon('download', 15) %> <%= d.n %></a><% } }) %>
+            <% if (editor) { %><a class="btn btn-ghost btn-sm" href="/admin/innovations/<%= x.id %>"><%- icon('edit', 15) %> แก้ไข</a><% } %>
+          </div>
+          <% } %>
+        </div>
+      </li>
+      <% }) %>
+    </ul>
+    <% }) %>
+  </div>
+</section>
+<%- include('_foot') %>

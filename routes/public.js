@@ -3,7 +3,7 @@ import rateLimit from 'express-rate-limit';
 import { db, getSettings } from '../lib/db.js';
 import { navTree } from '../lib/nav.js';
 import { CATEGORIES, AWARD_OWNERS, AWARD_LEVELS, AWARD_ICONS } from '../lib/entities.js';
-import { formToken, checkFormToken, thDate, parseUtc, pics, docs, textOf, upl } from '../lib/helpers.js';
+import { formToken, checkFormToken, thDate, parseUtc, pics, docs, textOf, upl, ytId } from '../lib/helpers.js';
 import { OIT_GROUP } from '../lib/oit.js';
 import { EVENT_END_SQL, nowUtc, eventView, icsCalendar } from '../lib/events.js';
 import { sessionOf } from '../lib/session.js';
@@ -105,10 +105,10 @@ function dataSummary() {
   };
 }
 
-const youtubeEmbed = (url) => {
-  const m = String(url || '').match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/);
-  return m ? { url, embed: `https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&rel=0` } : url ? { url, embed: '' } : null;
-};
+// วิดีโอโรงเรียน: รหัส YouTube + รูปตัวอย่าง (เซิร์ฟเวอร์ดึงมาเก็บเอง ดู /ytimg) + ลิงก์เล่นแบบไม่เก็บคุกกี้ (โหลดเมื่อกดเล่น)
+const videoCard = (x) => { const yt = ytId(x.url); return { ...x, yt, thumb: `/ytimg/${yt}/hqdefault.jpg`, embed: `https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0` }; };
+const VIDEO_ORDER = 'sort, video_date DESC, id DESC';
+const INNOV_ORDER = 'year DESC, sort, id DESC';
 
 // ---------- robots / sitemap / RSS / app manifest ----------
 // sitemap และ RSS เป็น XML ล้วน: ตัวแสดง XML ของเบราว์เซอร์ใช้ style ในหน้าและรูป data: ซึ่ง CSP หลักบล็อก
@@ -125,7 +125,7 @@ r.get('/sitemap.xml', (req, res) => {
   const esc = (s) => String(s).replace(/&/g, '&amp;');
   const urls = [
     ['/', '1.0'], ['/news', '0.8'], ['/calendar', '0.7'], ['/gallery', '0.6'], ['/academics', '0.6'], ['/portal', '0.6'],
-    ['/ita', '0.7'], ['/awards', '0.6'], ['/journal', '0.6'], ['/data', '0.5'], ['/contact', '0.5'],
+    ['/ita', '0.7'], ['/awards', '0.6'], ['/journal', '0.6'], ['/innovations', '0.6'], ['/videos', '0.5'], ['/data', '0.5'], ['/contact', '0.5'],
     ...journalIssues().filter((x) => !x.link).map((x) => [`/journal/${x.slug}`, '0.5']),
     ...all('SELECT id FROM albums WHERE published=1').map((a) => [`/gallery/${a.id}`, '0.5']),
     ...all('SELECT id FROM awards WHERE published=1').map((a) => [`/awards/${a.id}`, '0.4']),
@@ -235,8 +235,28 @@ r.get('/', (req, res) => {
     albums: all('SELECT * FROM albums WHERE published=1 ORDER BY album_date DESC, id DESC LIMIT 12').map(albumCard).filter((a) => a.image).slice(0, 6),
     gallery: all('SELECT * FROM gallery ORDER BY sort, id LIMIT 6'),
   });
-  if (on.has('about')) Object.assign(v, { data: dataSummary(), tour: youtubeEmbed(S.tour_url) });
+  // เผยแพร่ผลงาน: ซ้าย = ผลงาน 1 นวัตกรรม 1 ห้องเรียน · ขวา = วิดีโอโรงเรียน
+  if (on.has('works')) Object.assign(v, {
+    innovations: all(`SELECT id, title, owner, grp, year FROM innovations WHERE published=1 ORDER BY ${INNOV_ORDER} LIMIT 4`),
+    videos: all(`SELECT id, title, url, video_date FROM videos WHERE published=1 ORDER BY ${VIDEO_ORDER} LIMIT 4`).map(videoCard).filter((x) => x.yt),
+  });
   res.render('public/home', v);
+});
+
+// ---------- เผยแพร่ผลงาน: ผลงาน 1 นวัตกรรม 1 ห้องเรียน (แยกตามปีการศึกษา) และวิดีโอโรงเรียน ----------
+r.get('/innovations', (req, res) => {
+  const years = [];
+  for (const x of all(`SELECT * FROM innovations WHERE published=1 ORDER BY ${INNOV_ORDER}`)) {
+    if (!years.length || years[years.length - 1].year !== x.year) years.push({ year: x.year, items: [] });
+    years[years.length - 1].items.push({ ...x, files: docs(x.files), image: upl(x.image), ext: /^https?:\/\//i.test(x.link || '') });
+  }
+  res.render('public/innovations', { title: 'ผลงาน 1 นวัตกรรม 1 ห้องเรียน', years, editor: editorOf(req) });
+});
+r.get('/videos', (req, res) => {
+  const list = all(`SELECT * FROM videos WHERE published=1 ORDER BY ${VIDEO_ORDER}`).map(videoCard).filter((x) => x.yt);
+  const picked = list.find((x) => String(x.id) === String(req.query.v));
+  const cur = picked || list[0] || null;
+  res.render('public/videos', { title: picked ? picked.title : 'วิดีโอโรงเรียน', list, cur, editor: editorOf(req) });
 });
 
 // ---------- ข่าวสาร ----------

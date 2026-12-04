@@ -376,9 +376,9 @@
       const v = e.target.closest('[data-video]');
       if (v && /^https:\/\/www\.youtube(-nocookie)?\.com\/embed\//.test(v.dataset.video)) {
         const f = el('iframe');
-        f.src = v.dataset.video; f.title = 'วิดีโอแนะนำโรงเรียน';
+        f.src = v.dataset.video; f.title = v.dataset.title || 'วิดีโอ';
         f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
-        (v.closest('.tour') || v.parentElement).append(f);
+        (v.closest('.vplay') || v.parentElement).append(f);
         f.focus();
       }
     });

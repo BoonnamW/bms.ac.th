@@ -1,0 +1,32 @@
+<%# เผยแพร่ผลงาน: ซ้าย = ผลงาน 1 นวัตกรรม 1 ห้องเรียน (ปีล่าสุดก่อน 4 รายการ) · ขวา = วิดีโอโรงเรียน (4 รายการแรก) — จัดการที่หลังบ้าน %>
+<% if (innovations.length || videos.length) { %>
+<section class="sec<%= alt ? ' sec-alt' : '' %>">
+  <div class="wrap">
+    <div class="sec-h">
+      <div><h2>เผยแพร่ผลงาน</h2><p class="en">Innovations &amp; School Videos</p></div>
+    </div>
+    <div class="wk-grid">
+      <div class="wk-card">
+        <div class="wk-h"><span class="wk-ic"><%- icon('bulb', 22) %></span><h3>ผลงาน 1 นวัตกรรม 1 ห้องเรียน</h3><a class="more" href="/innovations">ดูทั้งหมด <%- icon('arrow', 16) %></a></div>
+        <% if (innovations.length) { %>
+        <ul class="wk-list">
+          <% innovations.forEach(function (x) { var sub = [x.grp, x.owner].filter(Boolean).join(' · '); %>
+          <li><a class="wk-row" href="/innovations#i<%= x.id %>"><span class="wk-y">พ.ศ. <%= x.year %></span><span class="wk-t"><b><%= x.title %></b><% if (sub) { %><small><%= sub %></small><% } %></span></a></li>
+          <% }) %>
+        </ul>
+        <% } else { %><p class="wk-empty">ยังไม่มีผลงานที่เผยแพร่</p><% } %>
+      </div>
+      <div class="wk-card wk-vd">
+        <div class="wk-h"><span class="wk-ic"><%- icon('play', 22) %></span><h3>วิดีโอโรงเรียน</h3><a class="more" href="/videos">ดูทั้งหมด <%- icon('arrow', 16) %></a></div>
+        <% if (videos.length) { %>
+        <ul class="wk-list">
+          <% videos.forEach(function (x) { %>
+          <li><a class="wk-row" href="/videos?v=<%= x.id %>"><span class="wk-th"><img src="<%= x.thumb %>" alt="" loading="lazy"><%- icon('play', 22) %></span><span class="wk-t"><b><%= x.title %></b><% if (x.video_date) { %><small><%= thDay(x.video_date, 'short') %></small><% } %></span></a></li>
+          <% }) %>
+        </ul>
+        <% } else { %><p class="wk-empty">ยังไม่มีวิดีโอ</p><% } %>
+      </div>
+    </div>
+  </div>
+</section>
+<% } %>

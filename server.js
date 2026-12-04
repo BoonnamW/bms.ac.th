@@ -2,13 +2,13 @@ import express from 'express';
 import compression from 'compression';
 import helmet from 'helmet';
 import path from 'node:path';
-import { getSettings, ROOT, UPLOAD_DIR } from './lib/db.js';
+import { db, getSettings, ROOT, UPLOAD_DIR } from './lib/db.js';
 import { navTree } from './lib/nav.js';
 import { parseCookies, icon, thDate, thDateTime, thTime, thDay, dateParts, pics, docs, upl, IFRAME_HOSTS, WP_FILE, RIBBON_SVG } from './lib/helpers.js';
 import publicRoutes from './routes/public.js';
 import adminRoutes from './routes/admin.js';
 import { seedDefaults } from './lib/seed.js';
-import { wpMedia, oldSite, oldFolders, prefetchOld, WP_DIR } from './lib/wpmedia.js';
+import { wpMedia, ytThumbs, oldSite, oldFolders, prefetchOld, WP_DIR } from './lib/wpmedia.js';
 import { themeCss } from './lib/colors.js';
 import { gdriveMedia, status as driveStatus } from './lib/gdrive.js';
 import { mourning } from './lib/popups.js';
@@ -54,7 +54,8 @@ app.use(helmet({
       styleSrc: ["'self'"],
       fontSrc: ["'self'"], // ฟอนต์อยู่ในเครื่อง (public/fonts)
       // blob: = ตัวอย่างรูปก่อนอัปโหลดในหลังบ้าน · Google = รูปจาก Drive กรณีเซิร์ฟเวอร์ดึงมาเก็บไม่ได้
-      imgSrc: ["'self'", 'data:', 'blob:', 'https://drive.google.com', 'https://*.googleusercontent.com', ...(WP_MEDIA_ORIGIN ? [WP_MEDIA_ORIGIN] : [])],
+      // i.ytimg.com = รูปตัวอย่างวิดีโอ เฉพาะกรณีเซิร์ฟเวอร์ดึงมาเก็บไม่ได้ (/ytimg ส่งผู้ชมไปที่ YouTube แทน)
+      imgSrc: ["'self'", 'data:', 'blob:', 'https://drive.google.com', 'https://*.googleusercontent.com', 'https://i.ytimg.com', ...(WP_MEDIA_ORIGIN ? [WP_MEDIA_ORIGIN] : [])],
       // www.facebook.com = กล่องโพสต์จากเพจ Facebook ในหน้าแรก (ไม่อนุญาตให้ฝังในเนื้อหาข่าว)
       frameSrc: ["'self'", ...IFRAME_HOSTS.map((h) => `https://${h}`), 'https://www.facebook.com', ...(WP_MEDIA_ORIGIN ? [WP_MEDIA_ORIGIN] : [])],
       connectSrc: ["'self'"],
@@ -109,6 +110,8 @@ if (process.env.WP_UPLOADS_DIR) app.use('/uploads/wp', uploadsStatic(WP_DIR)); /
 app.use('/uploads', uploadsStatic(UPLOAD_DIR));
 app.use('/uploads/wp', wpMedia(WP_MEDIA_URL)); // ไฟล์ที่ยังไม่มีในเครื่อง → ดึงจากเว็บเดิมมาเก็บไว้
 app.get('/gdrive/:size/:file', gdriveMedia()); // รูปย่อจากโฟลเดอร์ Google Drive ที่ใช้บนเว็บ
+const ytKnown = db.prepare('SELECT 1 FROM videos WHERE published=1 AND instr(url, ?) > 0 LIMIT 1');
+app.use('/ytimg', ytThumbs((id) => !!ytKnown.get(id))); // รูปตัวอย่างวิดีโอโรงเรียน (YouTube)
 
 // สีประจำโรงเรียน (ตั้งค่าได้ในหลังบ้าน) → ตัวแปรสีของเว็บ
 // /theme.css?v=<ลายนิ้วมือของสี> — เปลี่ยนสีแล้วเลขเปลี่ยน เบราว์เซอร์โหลดใหม่เอง
