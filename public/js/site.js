@@ -336,7 +336,7 @@
         const first = track.firstElementChild;
         const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
         const w = first ? first.getBoundingClientRect().width + gap : track.clientWidth;
-        return Math.max(w, Math.floor(track.clientWidth / w) * w);
+        return Math.max(w, Math.floor((track.clientWidth + gap) / w) * w); // + gap: ใบสุดท้ายในกรอบไม่มีช่องห่างตามหลัง — การ์ดที่กว้างพอดีกรอบจึงเลื่อนครบหน้า
       };
       const move = (dir) => {
         const end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
