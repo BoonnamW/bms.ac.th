@@ -45,18 +45,6 @@
 </section>
 <% } %>
 
-<%# งาน 4 ฝ่าย: การ์ดรูปแบบเดียวกับเมนูลัด → หน้าของแต่ละฝ่าย %>
-<section class="depts-wrap<%= links.length ? '' : ' solo' %>" aria-label="งาน 4 ฝ่าย">
-  <div class="wrap">
-    <div class="depts">
-      <% depts.forEach(function (d, i) { %>
-      <a class="dq t<%= [1, 0, 2, 1][i % 4] %>" href="/dept/<%= d.key %>"><span class="q-ic"><%- icon(d.icon, 24) %></span>
-        <span class="q-t"><b><%= d.title %></b><small><%= d.en %></small></span></a>
-      <% }) %>
-    </div>
-  </div>
-</section>
-
 <% sections.forEach(function (x) { %><%- include('home/_' + x.k, { alt: x.alt }) %>
 <% }) %>
 

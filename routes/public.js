@@ -10,7 +10,6 @@ import { sessionOf } from '../lib/session.js';
 import { album as driveAlbum, summary as driveSummary } from '../lib/gdrive.js';
 import { currentPopup, previewPopup } from '../lib/popups.js';
 import { homeSections } from '../lib/home.js';
-import { DEPTS, deptOf, deptLinks, deptUrl } from '../lib/depts.js';
 import { withSrcset } from '../lib/media.js';
 import { siteOrigin, siteHost } from '../lib/site.js';
 import { issues as journalIssues, issueOf, entriesOf, journalName, slugYm, ymSlug, ymLabel, thisYm, releaseDay, JOURNAL_SECTIONS } from '../lib/journal.js';
@@ -126,7 +125,7 @@ r.get('/sitemap.xml', (req, res) => {
   const esc = (s) => String(s).replace(/&/g, '&amp;');
   const urls = [
     ['/', '1.0'], ['/news', '0.8'], ['/calendar', '0.7'], ['/gallery', '0.6'], ['/academics', '0.6'], ['/portal', '0.6'],
-    ['/ita', '0.7'], ['/awards', '0.6'], ['/journal', '0.6'], ['/innovations', '0.6'], ['/videos', '0.5'], ['/data', '0.5'], ['/contact', '0.5'], ['/menu', '0.3'], ...DEPTS.map((d) => [deptUrl(d.key), '0.5']),
+    ['/ita', '0.7'], ['/awards', '0.6'], ['/journal', '0.6'], ['/innovations', '0.6'], ['/videos', '0.5'], ['/data', '0.5'], ['/contact', '0.5'], ['/menu', '0.3'],
     ...journalIssues().filter((x) => !x.link).map((x) => [`/journal/${x.slug}`, '0.5']),
     ...all('SELECT id FROM albums WHERE published=1').map((a) => [`/gallery/${a.id}`, '0.5']),
     ...all('SELECT id FROM awards WHERE published=1').map((a) => [`/awards/${a.id}`, '0.4']),
@@ -216,7 +215,6 @@ r.get('/', (req, res) => {
     aboutUrl: (about && (about.href || about.children?.[0]?.href)) || '/contact',
     slides: all('SELECT * FROM slides WHERE active=1 ORDER BY sort, id'),
     links: all('SELECT * FROM links ORDER BY sort, id'),
-    depts: DEPTS, // งาน 4 ฝ่าย (แถวใต้เมนูลัด)
   };
   if (on.has('stats')) v.stats = all('SELECT * FROM stats ORDER BY sort, id');
   if (on.has('news')) Object.assign(v, {
@@ -243,30 +241,6 @@ r.get('/', (req, res) => {
     videos: all(`SELECT id, title, url, video_date FROM videos WHERE published=1 ORDER BY ${VIDEO_ORDER} LIMIT 4`).map(videoCard).filter((x) => x.yt),
   });
   res.render('public/home', v);
-});
-
-// ---------- งาน 4 ฝ่าย: หน้าฝ่าย = เมนูของฝ่าย + ข่าวล่าสุดของฝ่าย (ฝ่ายบุคคล: ผู้บริหารและบุคลากรแต่ละกลุ่ม) ----------
-function peopleSummary() {
-  const headOf = (like) => one(`SELECT s.name, s.position, s.duty, s.image, p.slug FROM staff s JOIN pages p ON p.id=s.page_id
-    WHERE s.active=1 AND s.is_head=1 AND p.published=1 AND p.layout='people' AND p.title LIKE ? LIMIT 1`, like);
-  // กลุ่มบุคลากร = หน้าทำเนียบในหมวดเดียวกับหน้ารวมบุคลากร (ไม่มีหน้ารวม = ทุกหน้าทำเนียบ ยกเว้นผู้บริหาร/คณะกรรมการ)
-  const index = one("SELECT menu_group g FROM pages WHERE published=1 AND layout='people-index' LIMIT 1");
-  const groups = (index?.g
-    ? all("SELECT id, title, slug FROM pages WHERE published=1 AND layout='people' AND menu_group=? ORDER BY sort, id", index.g)
-    : all("SELECT id, title, slug FROM pages WHERE published=1 AND layout='people' AND title NOT LIKE '%ผู้บริหาร%' AND title NOT LIKE '%คณะกรรมการ%' ORDER BY sort, id"))
-    .map((g) => ({ ...g, n: one('SELECT COUNT(*) c FROM staff WHERE page_id=? AND active=1', g.id).c,
-      head: one('SELECT name, position, duty, image FROM staff WHERE page_id=? AND active=1 AND is_head=1', g.id) }))
-    .filter((g) => g.n);
-  return { director: headOf('%ผู้บริหาร%'), chair: headOf('%คณะกรรมการสถานศึกษา%'), groups,
-    total: one("SELECT value FROM stats WHERE label LIKE '%ครู%' LIMIT 1")?.value ?? groups.reduce((s, g) => s + g.n, 0) };
-}
-r.get('/dept/:key', (req, res, next) => {
-  const dept = deptOf(req.params.key);
-  if (!dept) return next();
-  const news = all(`SELECT id, title, created_at FROM news WHERE published=1 AND category IN (${dept.news.map(() => '?').join(',')})
-    ORDER BY created_at DESC LIMIT 6`, ...dept.news);
-  res.render('public/dept', { title: dept.title, dept, depts: DEPTS, links: deptLinks(dept.key), news,
-    people: dept.key === 'personnel' ? peopleSummary() : null });
 });
 
 // ---------- เผยแพร่ผลงาน: ผลงาน 1 นวัตกรรม 1 ห้องเรียน (แยกตามปีการศึกษา) และวิดีโอโรงเรียน ----------
@@ -518,9 +492,6 @@ function allMenu(nav, S) {
     id: `am-${i + 1}`, label: n.label, en: n.en,
     cards: [{ title: n.label, links: [...(n.href ? [link(`${n.label} (ทั้งหมด)`, n.href)] : []), ...n.children.map((c) => link(c.label, c.href))] }],
   }));
-  // งาน 4 ฝ่าย: การ์ดละฝ่าย (หน้าฝ่าย + เมนูของฝ่าย)
-  cats.push({ id: 'am-dept', label: 'งาน 4 ฝ่าย', en: 'School Administration',
-    cards: DEPTS.map((d) => ({ title: d.title, links: [link(`หน้า${d.title}`, deptUrl(d.key)), ...deptLinks(d.key)] })) });
   const svc = serviceGroups();
   if (svc.length) {
     cats.push({ id: 'am-svc', label: 'บริการออนไลน์ (e-Service)', en: 'Online Services',
