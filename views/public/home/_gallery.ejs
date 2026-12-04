@@ -1,28 +1,23 @@
-<% if (albums.length || gallery.length) { %>
+<%# ภาพกิจกรรม: อัลบั้มล่าสุด 6 อัลบั้ม (ยังไม่มีอัลบั้ม = ภาพจากแกลเลอรีเดิม) เป็นภาพแนวตั้งเรียงเต็มแถว
+    ชี้แล้วการ์ดขยายออกพร้อมวันที่และจำนวนภาพ · มือถือปัดเลื่อนดู — ปกจาก Google Drive ใช้ขนาดใหญ่ (การ์ดสูง รูปย่อจะแตก) %>
+<% var items = albums.length
+  ? albums.map(function (a) { return { href: a.href, src: a.image.replace(/^\/gdrive\/t\//, '/gdrive/l/'), set: '', title: a.title,
+      sub: [a.date ? thDay(a.date, 'short') : '', a.n > 1 ? a.n.toLocaleString('th-TH') + ' ภาพ' : ''].filter(Boolean).join(' · ') }; })
+  : gallery.map(function (g) { return { href: '/gallery', src: upl(g.image), set: imgset(g.image, '(max-width: 860px) 100vw, 900px'), title: g.title, sub: '' }; }); %>
+<% if (items.length) { %>
 <section class="sec<%= alt ? ' sec-alt' : '' %>">
   <div class="wrap">
     <div class="sec-h">
       <div><h2>ภาพกิจกรรมและชีวิตในโรงเรียน</h2><p class="en">Student Life Gallery</p></div>
       <a class="more" href="/gallery">ดูทั้งหมด <%- icon('arrow', 16) %></a>
     </div>
-    <div class="slider gal" data-slider>
-      <button type="button" class="sl-btn" data-prev aria-label="ภาพก่อนหน้า"><%- icon('left', 20) %></button>
-      <div class="sl-track" tabindex="0" aria-label="ภาพกิจกรรม (เลื่อนดูได้)">
-        <% albums.forEach(function (a) { %>
-        <a class="gal-item" href="<%= a.href %>">
-          <img src="<%= a.image %>" alt="" loading="lazy">
-          <% if (a.n > 1) { %><span class="album-n"><%- icon('image', 14) %> <%= a.n.toLocaleString('th-TH') %> ภาพ</span><% } %>
-          <span class="gal-cap"><%= a.title %></span>
-        </a>
-        <% }) %>
-        <% if (!albums.length) gallery.forEach(function (g, i) { %>
-        <a class="gal-item" href="/gallery">
-          <% if (g.image) { %><img src="/uploads/<%= g.image %>" alt="" loading="lazy" <%- imgset(g.image, '(max-width: 640px) 72vw, 360px') %>><% } else { %><span class="ph ph-<%= i % 5 %>"><%- icon('image', 36) %></span><% } %>
-          <span class="gal-cap"><%= g.title %></span>
-        </a>
-        <% }) %>
-      </div>
-      <button type="button" class="sl-btn" data-next aria-label="ภาพถัดไป"><%- icon('right', 20) %></button>
+    <div class="pmenu">
+      <% items.forEach(function (x, i) { %>
+      <a class="pm" href="<%= x.href %>">
+        <% if (x.src) { %><img src="<%= x.src %>" alt="" loading="lazy" <%- x.set %>><% } else { %><span class="ph ph-<%= i % 5 %>"><%- icon('image', 40) %></span><% } %>
+        <span class="pm-b"><b><%= x.title %></b><% if (x.sub) { %><small><%= x.sub %></small><% } %><span class="pm-go" aria-hidden="true"><%- icon('arrow', 18) %></span></span>
+      </a>
+      <% }) %>
     </div>
   </div>
 </section>

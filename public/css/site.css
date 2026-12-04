@@ -269,13 +269,6 @@ h1,h2,h3,h4{font-family:var(--f-head);line-height:1.3;font-weight:600}
 .hl{display:flex;gap:12px;align-items:center;background:#fff;border-radius:var(--r);padding:14px;box-shadow:var(--shadow)}
 .hl b{display:block;font:600 .9rem/1.35 var(--f-head)}.hl small{display:block;font-size:.76rem;color:var(--muted);line-height:1.4}
 
-/* ---------- slider ---------- */
-.slider{position:relative;display:flex;align-items:center;gap:10px;min-width:0}
-.sl-track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;flex:1;padding:4px 2px}
-.sl-track::-webkit-scrollbar{display:none}
-.sl-track>*{scroll-snap-align:start;flex:none}
-.sl-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--primary-d);display:grid;place-items:center;cursor:pointer;flex:none;transition:.2s}
-.sl-btn:hover{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
 
 /* ---------- ผลงานและรางวัล: รายการเดียว ป้ายสีบอกว่าเป็นผลงานโรงเรียน ครู หรือนักเรียน ---------- */
 /* --aw = เส้น/ไอคอน, --aw-t = ตัวอักษร (เข้มพอบนพื้นขาวและพื้นอ่อน), --aw-l = พื้นอ่อน, --aw-s + --aw-on = ป้ายทึบและตัวอักษรบนป้าย */
@@ -363,28 +356,21 @@ h1,h2,h3,h4{font-family:var(--f-head);line-height:1.3;font-weight:600}
 .awd-th{width:64px;height:48px;border-radius:8px;overflow:hidden;display:grid;place-items:center;background:var(--aw-l);color:var(--aw-t)}
 .awd-th img+.ic{display:none}
 
-/* ---------- gallery slider ---------- */
-/* การ์ดกว้างพอดีแถบ: จอคอม 4 ใบ · จอกลาง 3 · แท็บเล็ต 2 · มือถือ 72% ของจอ (ปัดดูต่อ) — 14px = ช่องห่างของ .sl-track */
-.gal-item{--n:4;position:relative;width:calc((100% - (var(--n) - 1) * 14px) / var(--n));aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:var(--bg);display:block}
-@media (max-width:1100px){.gal-item{--n:3}}
-@media (max-width:860px){.gal-item{--n:2}}
-.gal-item img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
-.gal-item:hover img{transform:scale(1.07)}
-.gal-cap{position:absolute;left:0;right:0;bottom:0;padding:48px 16px 0;border-bottom:14px solid transparent;color:#fff;font:500 .95rem/1.45 var(--f-head);text-shadow:0 1px 2px rgba(0,0,0,.3);background:linear-gradient(transparent,rgba(0,0,0,.78)) border-box;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-
-/* ---------- เมนูภาพ (หน้าแรก): ภาพแนวตั้งเรียงเต็มแถว ฉาบสีประจำโรงเรียน — ชี้แล้วการ์ดขยายออก สีจางลง และแสดงคำอธิบาย ---------- */
+/* ---------- ภาพกิจกรรม (หน้าแรก): ภาพแนวตั้งเรียงเต็มแถว ฉาบสีประจำโรงเรียน — ชี้แล้วการ์ดขยายออก สีจางลง และแสดงวันที่/จำนวนภาพ ---------- */
 .pmenu{display:flex;gap:12px;height:clamp(380px,36vw,480px)}
 .pm{position:relative;flex:1 1 0;min-width:0;display:block;border-radius:18px;overflow:hidden;color:#fff;background:var(--dark);isolation:isolate;transition:flex-grow .6s cubic-bezier(.2,.8,.2,1)}
 .pm>img,.pm>.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.04);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
 .pm::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;transition:opacity .5s;
   background:linear-gradient(to top,color-mix(in srgb,var(--primary-d) 84%,transparent),color-mix(in srgb,var(--primary) 28%,transparent) 48%,color-mix(in srgb,var(--primary) 18%,transparent))}
-.pm-b{position:absolute;inset:auto 0 0;z-index:2;display:grid;justify-items:start;gap:6px;padding:22px 20px}
-.pm-b b{font:600 clamp(1rem,.7rem + .6vw,1.25rem)/1.35 var(--f-head);text-shadow:0 1px 3px rgba(0,0,0,.3)}
+.pm-b{position:absolute;inset:auto 0 0;z-index:2;display:grid;justify-items:start;gap:6px;padding:20px 18px}
+/* ชื่อกิจกรรมยาว: 3 บรรทัด (การ์ดที่ขยายแล้ว 4 บรรทัด) */
+.pm-b b{font:600 clamp(.95rem,.8rem + .35vw,1.1rem)/1.4 var(--f-head);text-shadow:0 1px 3px rgba(0,0,0,.3);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .pm-b small{font-size:.86rem;line-height:1.5;opacity:0;max-height:0;overflow:hidden;transition:opacity .4s,max-height .5s}
 .pm-go{display:grid;place-items:center;width:34px;height:34px;margin-top:4px;border-radius:50%;background:#fff;color:var(--primary-d);opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s}
 .pm:hover,.pm:focus-visible{flex-grow:2.2}
 .pm:hover::before,.pm:focus-visible::before{opacity:.6}
 .pm:hover>img,.pm:focus-visible>img{transform:scale(1.1)}
+.pm:hover .pm-b b,.pm:focus-visible .pm-b b{-webkit-line-clamp:4}
 .pm:hover .pm-b small,.pm:focus-visible .pm-b small{opacity:.95;max-height:4.5em}
 .pm:hover .pm-go,.pm:focus-visible .pm-go{opacity:1;transform:none}
 .pm:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
@@ -671,7 +657,6 @@ html.mono{filter:grayscale(1)}
 .album-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .album-img img+.ic{display:none} /* ไอคอนแสดงเมื่อไม่มีรูป หรือรูปโหลดไม่ได้ */
 .album-detail{max-width:820px;margin-bottom:22px;color:var(--ink2);white-space:pre-line}
-.gal-item .album-n{top:10px;bottom:auto}
 /* ภาพจาก Google Drive (หน้าอัลบั้ม / ท้ายข่าว) */
 .pset{margin-top:30px}
 .pset-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
@@ -934,8 +919,6 @@ html.hc .nav-top small,html.hc .en,html.hc .q-t small{color:#000}
   .ev{grid-template-columns:52px minmax(0,1fr)}
   .ev .addcal{grid-column:2}
   .addcal-menu{left:0;right:auto}
-  .slider .sl-btn{display:none} /* จอสัมผัส: ปัดเลื่อนได้เอง */
-  .gal-item{width:72vw}
   .cta-btns,.cbtn{width:100%}
   .fmap{aspect-ratio:2/1} /* จอเล็ก: กล่องแผนที่เตี้ยลง ส่วนท้ายไม่ยาวเกินไป */
   .footer .flinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}

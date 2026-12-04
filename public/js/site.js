@@ -327,29 +327,6 @@
     });
   });
 
-  // ---------- แถบเลื่อน (ภาพกิจกรรม) ----------
-  part('sliders', () => {
-    $$('[data-slider]').forEach((sl) => {
-      const track = $('.sl-track', sl);
-      if (!track) return;
-      const step = () => {
-        const first = track.firstElementChild;
-        const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
-        const w = first ? first.getBoundingClientRect().width + gap : track.clientWidth;
-        return Math.max(w, Math.floor((track.clientWidth + gap) / w) * w); // + gap: ใบสุดท้ายในกรอบไม่มีช่องห่างตามหลัง — การ์ดที่กว้างพอดีกรอบจึงเลื่อนครบหน้า
-      };
-      const move = (dir) => {
-        const end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
-        const start = track.scrollLeft <= 4;
-        if (dir > 0 && end) track.scrollTo({ left: 0, behavior: smooth });
-        else if (dir < 0 && start) track.scrollTo({ left: track.scrollWidth, behavior: smooth });
-        else track.scrollBy({ left: dir * step(), behavior: smooth });
-      };
-      $('[data-prev]', sl)?.addEventListener('click', () => move(-1));
-      $('[data-next]', sl)?.addEventListener('click', () => move(1));
-    });
-  });
-
   // ---------- เลื่อนแล้วค่อยแสดง + ตัวเลขนับขึ้น (เฉพาะส่วนที่อยู่ใต้จอตอนเปิดหน้า) ----------
   part('reveal', () => {
     const items = $$('.reveal');

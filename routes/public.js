@@ -224,7 +224,6 @@ r.get('/', (req, res) => {
   if (on.has('programs')) Object.assign(v, {
     programs: all('SELECT * FROM programs ORDER BY sort, id LIMIT 4'), highlights: all('SELECT * FROM highlights ORDER BY sort, id LIMIT 6'),
   });
-  if (on.has('picmenu')) v.picmenu = all('SELECT * FROM picmenu WHERE active=1 ORDER BY sort, id LIMIT 6');
   // ผลงานทุกประเภทรวมเป็นรายการเดียว (ป้ายบอกว่าเป็นผลงานโรงเรียน ครู หรือนักเรียน)
   if (on.has('awards')) Object.assign(v, {
     awards: all(`SELECT * FROM awards WHERE published=1 ORDER BY ${AWARD_ORDER} LIMIT 8`).map(awardCard),
@@ -233,8 +232,8 @@ r.get('/', (req, res) => {
   });
   if (on.has('journal')) Object.assign(v, { journal: journalIssues().slice(0, 6), journalName: journalName() }); // เล่มที่เผยแพร่แล้ว ใหม่สุดก่อน
   if (on.has('gallery')) Object.assign(v, {
-    albums: all('SELECT * FROM albums WHERE published=1 ORDER BY album_date DESC, id DESC LIMIT 12').map(albumCard).filter((a) => a.image),
-    gallery: all('SELECT * FROM gallery ORDER BY sort, id LIMIT 12'),
+    albums: all('SELECT * FROM albums WHERE published=1 ORDER BY album_date DESC, id DESC LIMIT 12').map(albumCard).filter((a) => a.image).slice(0, 6),
+    gallery: all('SELECT * FROM gallery ORDER BY sort, id LIMIT 6'),
   });
   if (on.has('about')) Object.assign(v, { data: dataSummary(), tour: youtubeEmbed(S.tour_url) });
   res.render('public/home', v);
