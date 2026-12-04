@@ -1,0 +1,21 @@
+<%- include('_head') %>
+<%# เมนูทั้งหมดแบบหน้าเว็บ (เปิดโดยไม่มีสคริปต์ หรือเปิดลิงก์ /menu ตรง) — ปกติปุ่มบนแถบเมนูเปิดเป็นหน้าต่างเต็มจอ %>
+<%- include('_pagehead', { heading: 'เมนูทั้งหมด', eyebrow: 'All Menus', lead: 'ทุกเมนูของเว็บไซต์' + S.school_name + ' ในหน้าเดียว', crumbs: [['เมนูทั้งหมด']] }) %>
+<section class="sec">
+  <div class="wrap am-page">
+    <nav class="am-side" aria-label="หมวดเมนู">
+      <% menu.cats.forEach(function (c) { %><a href="#<%= c.id %>"><%= c.label %></a><% }) %>
+    </nav>
+    <div class="am-main">
+      <% menu.cats.forEach(function (c) { c.cards.forEach(function (card, k) { %>
+      <div class="am-card"<% if (!k) { %> id="<%= c.id %>"<% } %>>
+        <h2><%= card.title %></h2>
+        <ul>
+          <% card.links.forEach(function (l) { %><li><a href="<%= l.href %>"<% if (l.ext) { %> target="_blank" rel="noopener"<% } %>><%= l.label %><% if (l.ext) { %><%- icon('external', 14) %><span class="sr-only"> (เปิดหน้าต่างใหม่)</span><% } %></a></li><% }) %>
+        </ul>
+      </div>
+      <% }) }) %>
+    </div>
+  </div>
+</section>
+<%- include('_foot') %>

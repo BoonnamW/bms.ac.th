@@ -327,6 +327,132 @@
     });
   });
 
+  // ---------- เมนูทั้งหมด: หน้าต่างเต็มจอ (หมวดด้านซ้าย · การ์ดลิงก์ด้านขวา · ค้นหาเมนู) — อ่านรายการจาก /api/menu เมื่อเปิดครั้งแรก ----------
+  part('allmenu', () => {
+    const triggers = $$('[data-allmenu]');
+    if (!triggers.length || typeof HTMLDialogElement !== 'function') return; // เบราว์เซอร์เก่า: ลิงก์ไปหน้า /menu ตามปกติ
+    let dlg = null;
+    const norm = (s) => String(s).toLowerCase().replace(/\s+/g, ' ').trim();
+    const linkTo = (href, ext, cls) => {
+      const a = el('a', cls);
+      a.href = href;
+      if (ext) { a.target = '_blank'; a.rel = 'noopener'; }
+      return a;
+    };
+    const build = (m) => {
+      const d = el('dialog', 'am');
+      d.setAttribute('aria-label', 'เมนูทั้งหมด');
+      // แถบบน: ชื่อโรงเรียน ช่องทางติดต่อ ปุ่มปิด
+      const top = el('div', 'am-top');
+      const brand = linkTo('/', false, 'am-brand');
+      const logo = $('.brand img');
+      if (logo) { const im = logo.cloneNode(); im.alt = ''; brand.append(im); }
+      const bt = el('span');
+      bt.append(el('b', '', m.school), el('small', '', m.schoolEn));
+      brand.append(bt);
+      const social = el('div', 'am-social');
+      m.social.forEach((s) => {
+        const a = linkTo(s.href, true);
+        a.setAttribute('aria-label', `${s.label} (เปิดหน้าต่างใหม่)`);
+        a.append(icon(s.icon, 20));
+        social.append(a);
+      });
+      if (m.phone) {
+        const a = linkTo(`tel:${m.phone.split(/[,/]/)[0].replace(/[^\d+]/g, '')}`, false, 'am-tel');
+        a.append(icon('phone', 18), el('span', '', m.phone));
+        social.append(a);
+      }
+      const x = el('button', 'am-x');
+      x.type = 'button';
+      x.setAttribute('aria-label', 'ปิดเมนูทั้งหมด');
+      x.append(icon('x', 26));
+      x.addEventListener('click', () => d.close());
+      top.append(brand, social, x);
+      // ช่องค้นหาเมนู
+      const sw = el('label', 'am-search');
+      const q = el('input');
+      q.type = 'search'; q.placeholder = 'ค้นหาเมนู…'; q.autocomplete = 'off';
+      q.setAttribute('aria-label', 'ค้นหาเมนู');
+      sw.append(icon('search', 18), q);
+      // หมวด (ซ้าย) และการ์ดลิงก์ (ขวา)
+      const body = el('div', 'am-body'), side = el('nav', 'am-side'), main = el('div', 'am-main');
+      side.setAttribute('aria-label', 'หมวดเมนู');
+      const none = el('p', 'am-none', 'ไม่พบเมนูที่ค้นหา');
+      none.hidden = true;
+      const jumps = [];
+      let lockUntil = 0; // กดเลือกหมวด → ไม่ให้การเลื่อนอัตโนมัติเปลี่ยนไฮไลต์ระหว่างเลื่อนไปหา
+      const mark = (cat) => jumps.forEach((j) => j.classList.toggle('on', j.dataset.cat === cat));
+      m.cats.forEach((c) => {
+        const j = linkTo(`#${c.id}`, false);
+        j.textContent = c.label; j.dataset.cat = c.id;
+        j.addEventListener('click', (e) => {
+          e.preventDefault();
+          if (q.value) { q.value = ''; filter(); }
+          lockUntil = Date.now() + 1200;
+          $(`#${c.id}`, main)?.scrollIntoView({ behavior: smooth, block: 'start' });
+          mark(c.id);
+        });
+        side.append(j); jumps.push(j);
+        c.cards.forEach((card, k) => {
+          const box = el('section', 'am-card');
+          box.dataset.cat = c.id;
+          if (!k) box.id = c.id;
+          const ul = el('ul');
+          card.links.forEach((l) => {
+            const a = linkTo(l.href, l.ext);
+            a.textContent = l.label;
+            if (l.ext) a.append(icon('external', 14));
+            const li = el('li');
+            li.append(a); ul.append(li);
+          });
+          box.append(el('h3', '', card.title), ul);
+          main.append(box);
+        });
+      });
+      main.append(none);
+      body.append(side, main);
+      d.append(top, sw, body);
+      // ค้นหา: ซ่อนลิงก์ที่ไม่ตรง (ชื่อการ์ดตรง = แสดงทั้งการ์ด) และหมวดที่ไม่เหลือลิงก์
+      const filter = () => {
+        const k = norm(q.value);
+        let any = false;
+        $$('.am-card', main).forEach((box) => {
+          const whole = !k || norm($('h3', box).textContent).includes(k);
+          let n = 0;
+          $$('li', box).forEach((li) => { const show = whole || norm(li.textContent).includes(k); li.hidden = !show; if (show) n++; });
+          box.hidden = !n;
+          if (n) any = true;
+        });
+        jumps.forEach((j) => { j.hidden = !$$(`.am-card[data-cat="${j.dataset.cat}"]`, main).some((b) => !b.hidden); });
+        none.hidden = any;
+      };
+      q.addEventListener('input', filter);
+      // เลื่อนดูการ์ดแล้วไฮไลต์หมวดที่เห็นอยู่ด้านบน
+      if ('IntersectionObserver' in window) {
+        const seen = new Set();
+        const io = new IntersectionObserver((list) => {
+          list.forEach((en) => (en.isIntersecting ? seen.add(en.target) : seen.delete(en.target)));
+          const first = $$('.am-card', main).find((b) => seen.has(b));
+          if (first && Date.now() > lockUntil) mark(first.dataset.cat);
+        }, { root: main, threshold: 0.25 });
+        $$('.am-card', main).forEach((b) => io.observe(b));
+      }
+      document.body.append(d);
+      return d;
+    };
+    const open = async (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button > 0) return; // เปิดแท็บใหม่ = หน้า /menu
+      e.preventDefault();
+      if (!dlg) {
+        try { dlg = build(await getJSON('/api/menu')); } catch { location.href = '/menu'; return; }
+      }
+      if ($('#nav')?.classList.contains('open')) $('#burger')?.click(); // ปิดเมนูมือถือก่อน
+      dlg.showModal();
+      $('input', dlg).focus();
+    };
+    triggers.forEach((t) => t.addEventListener('click', open));
+  });
+
   // ---------- เลื่อนแล้วค่อยแสดง + ตัวเลขนับขึ้น (เฉพาะส่วนที่อยู่ใต้จอตอนเปิดหน้า) ----------
   part('reveal', () => {
     const items = $$('.reveal');

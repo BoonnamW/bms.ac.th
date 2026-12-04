@@ -101,6 +101,8 @@
             <span><b><%= it.label %></b><% if (it.en) { %><small><%= it.en %></small><% } %></span></a></li>
           <% } %>
         <% }) %>
+        <%# เมนูทั้งหมด: สคริปต์เปิดเป็นหน้าต่างเต็มจอ (ไม่มีสคริปต์ = ไปหน้า /menu) %>
+        <li class="nav-all-li"><a class="nav-top nav-all" href="/menu" data-allmenu><%- icon('grid', 18) %><span><b>เมนูทั้งหมด</b><small>All Menus</small></span></a></li>
       </ul>
       <div class="nav-cta">
         <a class="btn btn-ghost" href="/portal"><%- icon('login', 18) %> เข้าสู่ระบบ</a>

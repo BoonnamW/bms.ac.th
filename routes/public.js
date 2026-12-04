@@ -125,7 +125,7 @@ r.get('/sitemap.xml', (req, res) => {
   const esc = (s) => String(s).replace(/&/g, '&amp;');
   const urls = [
     ['/', '1.0'], ['/news', '0.8'], ['/calendar', '0.7'], ['/gallery', '0.6'], ['/academics', '0.6'], ['/portal', '0.6'],
-    ['/ita', '0.7'], ['/awards', '0.6'], ['/journal', '0.6'], ['/innovations', '0.6'], ['/videos', '0.5'], ['/data', '0.5'], ['/contact', '0.5'],
+    ['/ita', '0.7'], ['/awards', '0.6'], ['/journal', '0.6'], ['/innovations', '0.6'], ['/videos', '0.5'], ['/data', '0.5'], ['/contact', '0.5'], ['/menu', '0.3'],
     ...journalIssues().filter((x) => !x.link).map((x) => [`/journal/${x.slug}`, '0.5']),
     ...all('SELECT id FROM albums WHERE published=1').map((a) => [`/gallery/${a.id}`, '0.5']),
     ...all('SELECT id FROM awards WHERE published=1').map((a) => [`/awards/${a.id}`, '0.4']),
@@ -468,17 +468,52 @@ r.get('/ita', (req, res) => {
 });
 
 // ---------- พอร์ทัล / ระบบบริการออนไลน์ ----------
-r.get('/portal', (req, res) => {
+// ระบบบริการออนไลน์แยกตามผู้ใช้ (หน้าพอร์ทัล และหมวดบริการออนไลน์ในเมนูทั้งหมด)
+function serviceGroups() {
   const services = all('SELECT * FROM services WHERE active=1 ORDER BY sort, id');
   const forStudents = ['นักเรียน', 'ผู้ปกครอง'];
-  const groups = [
+  return [
     { id: 'students', title: 'นักเรียนและผู้ปกครอง', en: 'Students & Parents', icon: 'graduation',
       items: services.filter((s) => forStudents.includes(s.audience)) },
     { id: 'staff', title: 'ครูและบุคลากร', en: 'Teachers & Staff', icon: 'users', items: services.filter((s) => s.audience === 'ครูและบุคลากร') },
     { id: 'public', title: 'บุคคลทั่วไป', en: 'Everyone', icon: 'globe',
       items: services.filter((s) => ![...forStudents, 'ครูและบุคลากร'].includes(s.audience)) },
   ].filter((g) => g.items.length);
-  res.render('public/portal', { title: 'พอร์ทัลและระบบบริการออนไลน์', groups });
+}
+r.get('/portal', (req, res) => {
+  res.render('public/portal', { title: 'พอร์ทัลและระบบบริการออนไลน์', groups: serviceGroups() });
+});
+
+// ---------- เมนูทั้งหมด: หมวดจากเมนูหลัก (เมนูย่อยเป็นการ์ด) + บริการออนไลน์ + เมนูลัด ----------
+// ปุ่ม "เมนูทั้งหมด" บนแถบเมนูเปิดเป็นหน้าต่างเต็มจอ (สคริปต์อ่าน /api/menu) · ไม่มีสคริปต์ = หน้า /menu
+function allMenu(nav, S) {
+  const link = (label, href) => ({ label, href, ext: /^https?:\/\//i.test(href || '') });
+  const cats = nav.filter((n) => n.children).map((n, i) => ({
+    id: `am-${i + 1}`, label: n.label, en: n.en,
+    cards: [{ title: n.label, links: [...(n.href ? [link(`${n.label} (ทั้งหมด)`, n.href)] : []), ...n.children.map((c) => link(c.label, c.href))] }],
+  }));
+  const svc = serviceGroups();
+  if (svc.length) {
+    cats.push({ id: 'am-svc', label: 'บริการออนไลน์ (e-Service)', en: 'Online Services',
+      cards: svc.map((g) => ({ title: g.title, links: g.items.map((s) => link(s.title, s.url)) })) });
+  }
+  const seen = new Set();
+  const quick = [...nav.filter((n) => !n.children && n.href).map((n) => link(n.label, n.href)),
+    ...all('SELECT title, url FROM links ORDER BY sort, id').map((l) => link(l.title, l.url))]
+    .filter((l) => l.href && !seen.has(l.href) && seen.add(l.href));
+  if (quick.length) cats.push({ id: 'am-quick', label: 'เมนูลัด', en: 'Quick Links', cards: [{ title: 'เมนูลัด', links: quick }] });
+  const social = [
+    S.facebook && { icon: 'facebook', label: 'Facebook', href: S.facebook },
+    S.youtube && { icon: 'youtube', label: 'YouTube', href: S.youtube },
+    S.line_url && { icon: 'chat', label: 'LINE', href: S.line_url },
+  ].filter(Boolean);
+  return { school: S.school_name, schoolEn: S.school_name_en || '', phone: S.phone || '', social, cats };
+}
+r.get('/api/menu', (req, res) => {
+  res.set('Cache-Control', 'public, max-age=60').json(allMenu(res.locals.nav, res.locals.S));
+});
+r.get('/menu', (req, res) => {
+  res.render('public/menu', { title: 'เมนูทั้งหมด', menu: allMenu(res.locals.nav, res.locals.S) });
 });
 
 // ---------- หลักสูตรและการเรียนรู้ ----------
