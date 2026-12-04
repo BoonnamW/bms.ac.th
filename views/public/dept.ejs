@@ -1,0 +1,56 @@
+<%- include('_head') %>
+<%# หน้าฝ่าย (งาน 4 ฝ่าย): แถบเลือกฝ่าย · เมนูของฝ่าย (เมนูหลัก → เมนูย่อยของฝ่าย) · ข่าวล่าสุดของฝ่าย · ฝ่ายบุคคล: ผู้บริหารและบุคลากรแต่ละกลุ่ม %>
+<%- include('_pagehead', { heading: dept.title, eyebrow: dept.en, lead: dept.lead, crumbs: [['งาน 4 ฝ่าย', '/dept/' + depts[0].key], [dept.title]] }) %>
+<section class="sec">
+  <div class="wrap">
+    <nav class="depts dept-tabs" aria-label="งาน 4 ฝ่าย">
+      <% depts.forEach(function (d, i) { var on = d.key === dept.key; %>
+      <a class="dq t<%= [1, 0, 2, 1][i % 4] %><%= on ? ' on' : '' %>" href="/dept/<%= d.key %>"<% if (on) { %> aria-current="page"<% } %>><span class="q-ic"><%- icon(d.icon, 22) %></span>
+        <span class="q-t"><b><%= d.title %></b><small><%= d.en %></small></span></a>
+      <% }) %>
+    </nav>
+
+    <div class="dv-grid">
+      <div class="am-card">
+        <h2>เมนู<%= dept.title %></h2>
+        <% if (links.length) { %>
+        <ul>
+          <% links.forEach(function (l) { %><li><a href="<%= l.href %>"<% if (l.ext) { %> target="_blank" rel="noopener"<% } %>><%= l.label %><% if (l.ext) { %><%- icon('external', 14) %><span class="sr-only"> (เปิดหน้าต่างใหม่)</span><% } %></a></li><% }) %>
+        </ul>
+        <% } else { %><p class="am-none">ยังไม่มีเมนูของฝ่ายนี้ — เพิ่มได้ที่หลังบ้าน → เมนูหลัก</p><% } %>
+      </div>
+      <div class="wk-card">
+        <div class="wk-h"><span class="wk-ic"><%- icon('megaphone', 22) %></span><h3><%= dept.newsTitle %></h3><a class="more" href="/news?cat=<%= encodeURIComponent(dept.news[0]) %>">ดูทั้งหมด <%- icon('arrow', 16) %></a></div>
+        <% if (news.length) { %>
+        <ul class="wk-list">
+          <% news.forEach(function (n) { %><li><a class="wk-row wk-one" href="/news/<%= n.id %>" title="<%= n.title %>"><b class="wk-n"><%= n.title %></b><small class="wk-g"><%= thDay(n.created_at, 'short') %></small></a></li><% }) %>
+        </ul>
+        <% } else { %><p class="wk-empty">ยังไม่มีข่าว</p><% } %>
+      </div>
+    </div>
+
+    <% if (people) { %>
+    <h2 class="wk-year">ผู้บริหารและบุคลากร</h2>
+    <div class="pp-top">
+      <% if (people.director) { var p = people.director; %>
+      <a class="pp" href="/p/<%= p.slug %>"><span class="pp-img"><% if (p.image) { %><img src="<%= upl(p.image) %>" alt="" loading="lazy"><% } %><%- icon('user', 30) %></span>
+        <span class="pp-t"><small>ผู้อำนวยการโรงเรียน</small><b><%= p.name %></b><% if (p.duty || p.position) { %><span><%= p.duty || p.position %></span><% } %></span></a>
+      <% } %>
+      <% if (people.chair) { var c = people.chair; %>
+      <a class="pp" href="/p/<%= c.slug %>"><span class="pp-img"><% if (c.image) { %><img src="<%= upl(c.image) %>" alt="" loading="lazy"><% } %><%- icon('user', 30) %></span>
+        <span class="pp-t"><small>คณะกรรมการสถานศึกษา</small><b><%= c.name %></b><% if (c.duty || c.position) { %><span><%= c.duty || c.position %></span><% } %></span></a>
+      <% } %>
+      <div class="pp pp-total"><span class="pp-img"><%- icon('users', 30) %></span>
+        <span class="pp-t"><small>ครูและบุคลากร</small><b><%= Number(people.total).toLocaleString('th-TH') %> คน</b><span><%= people.groups.length %> กลุ่มงาน / กลุ่มสาระ</span></span></div>
+    </div>
+    <ul class="pp-grid">
+      <% people.groups.forEach(function (g) { %>
+      <li><a class="pp" href="/p/<%= g.slug %>"><span class="pp-img"><% if (g.head && g.head.image) { %><img src="<%= upl(g.head.image) %>" alt="" loading="lazy"><% } %><%- icon('user', 28) %></span>
+        <span class="pp-t"><b><%= g.title %></b><% if (g.head) { %><span><%= g.head.name %></span><small><%= g.head.duty || 'หัวหน้ากลุ่ม' %></small><% } %></span>
+        <span class="pp-n"><%= g.n %><small>คน</small></span></a></li>
+      <% }) %>
+    </ul>
+    <% } %>
+  </div>
+</section>
+<%- include('_foot') %>
