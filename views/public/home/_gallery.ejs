@@ -1,8 +1,8 @@
-<%# ภาพกิจกรรม: อัลบั้มล่าสุด 6 อัลบั้ม (ยังไม่มีอัลบั้ม = ภาพจากแกลเลอรีเดิม) เป็นภาพแนวตั้งเรียงเต็มแถว
-    ชี้แล้วการ์ดขยายออกพร้อมวันที่และจำนวนภาพ · มือถือปัดเลื่อนดู — ปกจาก Google Drive ใช้ขนาดใหญ่ (การ์ดสูง รูปย่อจะแตก) %>
-<% var items = albums.length
-  ? albums.map(function (a) { return { href: a.href, src: a.image.replace(/^\/gdrive\/t\//, '/gdrive/l/'), set: '', title: a.title,
-      sub: [a.date ? thDay(a.date, 'short') : '', a.n > 1 ? a.n.toLocaleString('th-TH') + ' ภาพ' : ''].filter(Boolean).join(' · ') }; })
+<%# ภาพกิจกรรม: 6 รายการที่ลงล่าสุด (อัลบั้ม + ข่าวกิจกรรมที่มีภาพ ใหม่สุดอยู่ซ้าย กดแล้วเข้าอัลบั้มนั้นเลย) เป็นภาพแนวตั้งเรียงเต็มแถว
+    ชี้แล้วการ์ดขยายออกพร้อมวันที่และจำนวนภาพ · มือถือปัดเลื่อนดู — ยังไม่มีอัลบั้ม/ข่าวกิจกรรม = ภาพจากแกลเลอรีเดิม %>
+<% var items = activities.length
+  ? activities.map(function (x) { return { href: x.href, src: x.src, set: x.img ? imgset(x.img, '(max-width: 860px) 100vw, 900px') : '', title: x.title,
+      sub: [x.date ? thDay(x.date, 'short') : '', x.n > 1 ? x.n.toLocaleString('th-TH') + ' ภาพ' : ''].filter(Boolean).join(' · ') }; })
   : gallery.map(function (g) { return { href: '/gallery', src: upl(g.image), set: imgset(g.image, '(max-width: 860px) 100vw, 900px'), title: g.title, sub: '' }; }); %>
 <% if (items.length) { %>
 <section class="sec<%= alt ? ' sec-alt' : '' %>">

@@ -231,10 +231,17 @@ r.get('/', (req, res) => {
     owners: AWARD_OWNERS, awardLevels: AWARD_LEVELS, awardIcons: AWARD_ICONS,
   });
   if (on.has('journal')) Object.assign(v, { journal: journalIssues().slice(0, 6), journalName: journalName() }); // เล่มที่เผยแพร่แล้ว ใหม่สุดก่อน
-  if (on.has('gallery')) Object.assign(v, {
-    albums: all('SELECT * FROM albums WHERE published=1 ORDER BY album_date DESC, id DESC LIMIT 12').map(albumCard).filter((a) => a.image).slice(0, 6),
-    gallery: all('SELECT * FROM gallery ORDER BY sort, id LIMIT 6'),
-  });
+  // ภาพกิจกรรม: อัลบั้ม (Google Drive) และข่าวกิจกรรมที่มีภาพ (ชุดเดียวกับหน้า /gallery) รวมกัน ลงล่าสุดอยู่ซ้ายสุด
+  // กดแล้วเข้าอัลบั้ม/ข่าวนั้นเลย · ยังไม่มีทั้งสองอย่าง = ภาพจากแกลเลอรีเดิม
+  if (on.has('gallery')) {
+    const albums = all('SELECT * FROM albums WHERE published=1 ORDER BY album_date DESC, id DESC LIMIT 12').map(albumCard).filter((a) => a.image)
+      .slice(0, 6).map((a) => ({ href: a.href, src: a.image.replace(/^\/gdrive\/t\//, '/gdrive/l/'), img: '', title: a.title, date: a.date, n: a.n }));
+    const news = all(`SELECT id, title, image, created_at, body, drive_url FROM news WHERE ${NEWS_ALBUMS} ORDER BY created_at DESC LIMIT 6`)
+      .map((n) => ({ href: `/news/${n.id}`, src: upl(n.image), img: n.image, title: n.title, date: n.created_at,
+        n: (n.drive_url && driveSummary(n.drive_url)?.n) || (String(n.body).match(/<img\b/g) || []).length }));
+    v.activities = [...albums, ...news].sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 6);
+    v.gallery = v.activities.length ? [] : all('SELECT * FROM gallery ORDER BY sort, id LIMIT 6');
+  }
   // เผยแพร่ผลงาน: ซ้าย = ผลงาน 1 นวัตกรรม 1 ห้องเรียน · ขวา = วิดีโอโรงเรียน
   if (on.has('works')) Object.assign(v, {
     innovations: all(`SELECT id, title, owner, grp, year FROM innovations WHERE published=1 ORDER BY ${INNOV_ORDER} LIMIT 6`), // บรรทัดเดียว 6 รายการ ≈ ความสูงวิดีโอ 4 รายการ
