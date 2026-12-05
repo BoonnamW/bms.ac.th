@@ -678,6 +678,7 @@ html.mono{filter:grayscale(1)}
 .prose table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}
 .prose td,.prose th{border:1px solid var(--line);padding:8px 12px}
 .prose img{max-width:100%;height:auto;border-radius:12px}
+.prose img.ico{display:inline-block;vertical-align:middle;margin:0 .25em;border-radius:0} /* ไอคอนเล็กจากเนื้อหาเดิม */
 .prose iframe{display:block;width:100%;max-width:100%;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .prose figure.wp-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
 .prose figure.wp-gallery a{display:block}
