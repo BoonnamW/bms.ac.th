@@ -6,7 +6,7 @@
     <div class="prog-grid wide">
       <% programs.forEach(function (p, i) { %>
       <a class="prog reveal" href="<%= p.link || '#' %>">
-        <span class="prog-img"><% if (p.image) { %><img src="/uploads/<%= p.image %>" alt="" loading="lazy"><% } else { %><span class="ph ph-<%= i % 5 %>"><%- icon('book', 36) %></span><% } %></span>
+        <span class="prog-img"><% if (p.image) { %><img src="/uploads/<%= p.image %>" alt="" loading="lazy" <%- imgset(p.image, '(max-width: 600px) 100vw, 400px') %>><% } else { %><span class="ph ph-<%= i % 5 %>"><%- icon('book', 36) %></span><% } %></span>
         <span class="prog-b"><b><%= p.title %></b><% if (p.title_en) { %><small><%= p.title_en %></small><% } %><% if (p.summary) { %><span class="ex"><%= p.summary %></span><% } %></span>
         <span class="go" aria-hidden="true"><%- icon('right', 16) %></span>
       </a>

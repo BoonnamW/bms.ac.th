@@ -257,13 +257,17 @@ r.get('/innovations', (req, res) => {
     if (!years.length || years[years.length - 1].year !== x.year) years.push({ year: x.year, items: [] });
     years[years.length - 1].items.push({ ...x, files: docs(x.files), image: upl(x.image), ext: /^https?:\/\//i.test(x.link || '') });
   }
-  res.render('public/innovations', { title: 'ผลงาน 1 นวัตกรรม 1 ห้องเรียน', years, editor: editorOf(req) });
+  res.render('public/innovations', { title: 'ผลงาน 1 นวัตกรรม 1 ห้องเรียน', years, editor: editorOf(req),
+    description: `ผลงานนวัตกรรมของนักเรียน${res.locals.S.school_name} ตามโครงการผลงาน 1 นวัตกรรม 1 ห้องเรียน แยกตามปีการศึกษา` });
 });
 r.get('/videos', (req, res) => {
   const list = all(`SELECT * FROM videos WHERE published=1 ORDER BY ${VIDEO_ORDER}`).map(videoCard).filter((x) => x.yt);
   const picked = list.find((x) => String(x.id) === String(req.query.v));
   const cur = picked || list[0] || null;
-  res.render('public/videos', { title: picked ? picked.title : 'วิดีโอโรงเรียน', list, cur, editor: editorOf(req) });
+  // แชร์ลิงก์วิดีโอที่เลือก (?v=) ทาง LINE/Facebook แล้วขึ้นชื่อ คำอธิบาย และภาพปกของวิดีโอนั้น
+  res.render('public/videos', { title: picked ? picked.title : 'วิดีโอโรงเรียน', list, cur, editor: editorOf(req),
+    description: (picked && textOf(picked.detail, 160)) || `วิดีโอแนะนำโรงเรียน กิจกรรม และผลงานของ${res.locals.S.school_name}`,
+    ogImage: cur ? cur.thumb : '' });
 });
 
 // ---------- ข่าวสาร ----------

@@ -57,6 +57,7 @@
   // ---------- รูปที่โหลดไม่ได้ (เช่น รูปที่ยังอยู่บนเว็บเดิม): ใช้รูปสำรอง หรือเอารูปที่เสียออก ----------
   part('images', () => {
     const fix = (img) => {
+      if (img.hasAttribute('srcset')) { img.removeAttribute('srcset'); return; } // รูปย่อหาย → ลองรูปเต็ม (src) ก่อน แล้วค่อยใช้รูปสำรอง
       const alt = img.dataset.fallback;
       if (alt && img.getAttribute('src') !== alt) { img.src = alt; return; }
       if (!img.closest('.prose')) img.remove(); // รูปในเนื้อหาข่าว/หน้าเว็บคงไว้ ให้ผู้ดูแลเห็นว่ารูปหาย
