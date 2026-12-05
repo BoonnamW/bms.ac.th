@@ -386,13 +386,17 @@ h1,h2,h3,h4{font-family:var(--f-head);line-height:1.3;font-weight:600}
 @media (max-width:860px),(hover:none){.pm-b small{opacity:.92;max-height:4.5em}}
 
 /* ---------- เผยแพร่ผลงาน (หน้าแรก): ผลงาน 1 นวัตกรรม 1 ห้องเรียน · วิดีโอโรงเรียน ---------- */
-.wk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
-.wk-card{background:#fff;border:1px solid var(--line);border-top:4px solid var(--primary);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+/* การ์ดสองข้างสูงเท่ากัน (ขอบล่างตรงกัน): แถวของการ์ดที่เตี้ยกว่ายืดเฉลี่ยกันจนเต็ม */
+.wk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:stretch}
+.wk-card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-top:4px solid var(--primary);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
 .wk-vd{border-top-color:var(--accent)}
 .wk-h{display:flex;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid var(--line)}
 .wk-h h3{flex:1;min-width:0;font-size:1.1rem;color:var(--dark)}
 .wk-ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--primary-l);color:var(--primary)}
 .wk-vd .wk-ic{background:color-mix(in srgb,var(--accent) 12%,#fff);color:var(--accent)}
+.wk-list{flex:1;display:flex;flex-direction:column}
+.wk-list>li{flex:1;display:flex}
+.wk-list>li>.wk-row{flex:1}
 .wk-list li+li{border-top:1px solid var(--line)}
 .wk-row{display:flex;gap:16px;align-items:center;padding:13px 22px;transition:background .2s}
 .wk-row:hover{background:var(--primary-l)}
@@ -403,7 +407,7 @@ h1,h2,h3,h4{font-family:var(--f-head);line-height:1.3;font-weight:600}
 .wk-t b{font:500 1rem/1.5 var(--f-head);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .2s}
 .wk-t small{color:var(--muted);font-size:.8rem}
 /* ผลงาน (การ์ดซ้าย): รายการละบรรทัดเดียว — ปี · ชื่อผลงาน · ห้อง/ชั้น ชิดขวา */
-.wk-one{align-items:baseline}
+.wk-one{align-items:center}
 .wk-one .wk-y{align-self:auto;padding-top:0}
 .wk-n{flex:1;min-width:0;font:500 1rem/1.5 var(--f-head);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .2s}
 .wk-g{flex:none;max-width:38%;color:var(--muted);font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
