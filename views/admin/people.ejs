@@ -1,0 +1,61 @@
+<%- include('_head') %>
+<% if (error) { %><div class="alert err" role="alert"><%= error %></div><% } %>
+<% if (notice) { %><div class="alert ok" role="status"><%= notice %></div><% } %>
+<p class="muted">ครูและบุคลากรเข้าสู่ระบบด้วยบัญชี Google ของโรงเรียนบัญชีเดียว ใช้ได้ทุกระบบที่เชื่อมไว้ (ระบบประกันคุณภาพ ระบบนิเทศ ฯลฯ)
+  · บทบาทและกลุ่มสาระที่ตั้งที่นี่ ระบบย่อยใช้ร่วมกัน · บัญชีหลังบ้านเว็บไซต์ (เมนู “ผู้ใช้งาน”) แยกจากหน้านี้</p>
+
+<% if (reqs.length) { %>
+<section class="panel">
+  <h3>คำขอเข้าใช้ (<%= reqs.length %>)</h3>
+  <div class="tablewrap"><table class="tbl">
+    <thead><tr><th>อีเมล</th><th>ชื่อใน Google</th><th>ขอใช้ชื่อ</th><th>กลุ่มสาระ</th><th class="r">จัดการ</th></tr></thead>
+    <tbody>
+    <% reqs.forEach(function (q) { %>
+      <tr><td><%= q.email %></td><td><%= q.google_name || '' %></td><td><%= q.person_name || (q.req_name ? q.req_name + ' (ชื่อใหม่)' : '') %></td><td><%= q.dept || '' %></td>
+        <td class="r act"><div class="us-act">
+          <form method="post" action="/admin/people/requests/<%= q.id %>/approve"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn sm">อนุมัติ</button></form>
+          <form method="post" action="/admin/people/requests/<%= q.id %>/reject" data-confirm="ปฏิเสธคำขอของ <%= q.email %>?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="del">ปฏิเสธ</button></form>
+        </div></td></tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+</section>
+<% } %>
+
+<section class="panel us-add">
+  <h3>เพิ่มบุคลากร</h3>
+  <form class="us-form" method="post" action="/admin/people/add">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="fld"><label for="pN">ชื่อ-นามสกุล</label><input id="pN" name="name" required maxlength="120"></div>
+    <div class="fld"><label for="pE">อีเมล @โรงเรียน</label><input id="pE" name="email" type="email" maxlength="120"></div>
+    <div class="fld"><label for="pP">ตำแหน่ง</label><input id="pP" name="position" maxlength="120"></div>
+    <div class="fld"><label for="pD">กลุ่มสาระ/ฝ่าย</label><select id="pD" name="dept_id"><option value="">—</option><% depts.forEach(function (d) { %><option value="<%= d.id %>"><%= d.name %></option><% }) %></select></div>
+    <div class="fld"><label for="pR">บทบาท</label><select id="pR" name="role"><% Object.keys(proles).forEach(function (k) { %><option value="<%= k %>"><%= proles[k] %></option><% }) %></select></div>
+    <div class="fld"><button class="btn">+ เพิ่ม</button></div>
+  </form>
+  <form class="us-form" method="post" action="/admin/people/departments">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="fld"><label for="dN">เพิ่มกลุ่มสาระ/ฝ่าย</label><input id="dN" name="name" required maxlength="80"></div>
+    <div class="fld"><button class="btn ghost">+ เพิ่มกลุ่ม</button></div>
+  </form>
+</section>
+
+<div class="tablewrap">
+<table class="tbl">
+  <thead><tr><th>ชื่อ-นามสกุล</th><th>อีเมล</th><th>ตำแหน่ง</th><th>กลุ่มสาระ/ฝ่าย</th><th>บทบาท</th><th>สถานะ</th><th class="r"></th></tr></thead>
+  <tbody>
+  <% people.forEach(function (p) { var f = 'pf' + p.id; %>
+    <tr>
+      <td><input form="<%= f %>" name="name" value="<%= p.name %>" required maxlength="120" aria-label="ชื่อ"></td>
+      <td><input form="<%= f %>" name="email" value="<%= p.email || '' %>" type="email" maxlength="120" aria-label="อีเมล"></td>
+      <td><input form="<%= f %>" name="position" value="<%= p.position || '' %>" maxlength="120" aria-label="ตำแหน่ง"></td>
+      <td><select form="<%= f %>" name="dept_id" aria-label="กลุ่มสาระ"><option value="">—</option><% depts.forEach(function (d) { %><option value="<%= d.id %>"<%= d.id === p.dept_id ? ' selected' : '' %>><%= d.name %></option><% }) %></select></td>
+      <td><select form="<%= f %>" name="role" aria-label="บทบาท"><% Object.keys(proles).forEach(function (k) { %><option value="<%= k %>"<%= k === p.role ? ' selected' : '' %>><%= proles[k] %></option><% }) %></select></td>
+      <td><select form="<%= f %>" name="active" aria-label="สถานะ"><option value="1"<%= p.active ? ' selected' : '' %>>ใช้งาน</option><option value="0"<%= p.active ? '' : ' selected' %>>ปิด</option></select></td>
+      <td class="r"><form id="<%= f %>" method="post" action="/admin/people/<%= p.id %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost sm">บันทึก</button></form></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+<%- include('_foot') %>

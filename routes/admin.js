@@ -9,6 +9,7 @@ import { backupSummary, writeBackup } from '../lib/backup.js';
 import { SCHOOL_COLORS } from '../lib/seed.js';
 import { HOME_SECTIONS, homeLayout } from '../lib/home.js';
 import { sessionOf } from '../lib/session.js';
+import { PEOPLE_ROLES, allPeople, departments as peopleDepts, requests as accessRequests, savePerson, approveRequest, deptId } from '../lib/accounts.js';
 import { parseFolder, folderLink, refresh as refreshDrive, status as driveStatus } from '../lib/gdrive.js';
 import {
   token, sha256, safeEqual, cookieOpts, cleanHtml, saveImage, removeImage, saveDoc, removeDoc, pics, docs, safeUrl,
@@ -287,6 +288,32 @@ function targetUser(req, res, next) {
   req.target = u;
   next();
 }
+
+// ---------- บัญชีบุคลากรกลาง (เข้าสู่ระบบด้วย Google @โรงเรียน ใช้ได้ทุกระบบ) ----------
+function renderPeople(req, res, extra = {}) {
+  res.render('admin/people', { title: 'บัญชีบุคลากร (ทุกระบบ)', people: allPeople(), depts: peopleDepts(), reqs: accessRequests(),
+    proles: PEOPLE_ROLES, error: '', notice: req.query.ok ? 'บันทึกแล้ว' : '', ...extra });
+}
+r.get('/people', requireAuth, requireAdmin, (req, res) => renderPeople(req, res));
+r.post('/people/add', requireAuth, requireAdmin, csrfCheck, (req, res) => {
+  try { savePerson(0, req.body); res.redirect('/admin/people?ok=1'); } catch (e) { res.status(400); renderPeople(req, res, { error: e.message }); }
+});
+r.post('/people/departments', requireAuth, requireAdmin, csrfCheck, (req, res) => {
+  deptId(String(req.body.name || '').slice(0, 80));
+  res.redirect('/admin/people?ok=1');
+});
+r.post('/people/requests/:id/approve', requireAuth, requireAdmin, csrfCheck, (req, res) => {
+  try { approveRequest(Number(req.params.id)); res.redirect('/admin/people?ok=1'); } catch (e) { res.status(400); renderPeople(req, res, { error: e.message }); }
+});
+r.post('/people/requests/:id/reject', requireAuth, requireAdmin, csrfCheck, (req, res) => {
+  db.prepare('DELETE FROM access_requests WHERE id=?').run(Number(req.params.id));
+  res.redirect('/admin/people?ok=1');
+});
+r.post('/people/:id', requireAuth, requireAdmin, csrfCheck, (req, res) => {
+  const id = Number(req.params.id);
+  if (!db.prepare('SELECT 1 FROM people WHERE id=?').get(id)) return res.status(404).render('admin/message', { title: 'ไม่พบ', msg: 'ไม่พบรายชื่อนี้' });
+  try { savePerson(id, req.body); res.redirect('/admin/people?ok=1'); } catch (e) { res.status(400); renderPeople(req, res, { error: e.message }); }
+});
 
 r.get('/users', requireAuth, requireAdmin, (req, res) => renderUsers(req, res));
 r.post('/users/add', requireAuth, requireAdmin, csrfCheck, async (req, res) => {

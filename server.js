@@ -7,6 +7,7 @@ import { navTree } from './lib/nav.js';
 import { parseCookies, icon, thDate, thDateTime, thTime, thDay, dateParts, pics, docs, upl, IFRAME_HOSTS, WP_FILE, RIBBON_SVG } from './lib/helpers.js';
 import publicRoutes from './routes/public.js';
 import adminRoutes from './routes/admin.js';
+import accountRoutes from './routes/account.js';
 import { seedDefaults } from './lib/seed.js';
 import { wpMedia, ytThumbs, oldSite, oldFolders, prefetchOld, WP_DIR } from './lib/wpmedia.js';
 import { themeCss } from './lib/colors.js';
@@ -142,6 +143,7 @@ const pageLocals = (req, res) => {
 app.use((req, res, next) => { pageLocals(req, res); next(); });
 
 app.use('/admin', adminRoutes);
+app.use('/', accountRoutes); // บัญชีบุคลากรกลาง + SSO ให้ระบบย่อย (pqa.bms.ac.th ฯลฯ)
 app.use('/', publicRoutes);
 // โฟลเดอร์ของระบบบนโฮสต์เดิมที่ยังใช้งาน (ตั้งในหลังบ้าน): รูป/เอกสารเก็บสำเนาไว้ หน้าอื่นส่งต่อไปที่โฮสต์เดิม
 const oldPaths = () => oldFolders(getSettings().old_paths);

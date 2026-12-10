@@ -1,0 +1,19 @@
+<%- include('_head') %>
+<h1>ขอเข้าใช้ระบบ</h1>
+<p class="sub"><%= email %> ยังไม่มีในรายชื่อบุคลากร</p>
+<form method="post" action="/account/request">
+  <input type="hidden" name="t" value="<%= t %>">
+  <label>เลือกชื่อของคุณ
+    <select name="person">
+      <option value="">— ไม่มีชื่อของฉันในรายการ —</option>
+      <% list.forEach(function (p) { %><option value="<%= p.id %>"><%= p.name %><%= p.dept ? ` (${p.dept})` : '' %></option><% }) %>
+    </select></label>
+  <p class="muted">ถ้าไม่มีชื่อในรายการ กรอกชื่อและกลุ่มสาระด้านล่าง</p>
+  <label>ชื่อ-นามสกุล<input name="req_name" maxlength="120"></label>
+  <label>กลุ่มสาระ/ฝ่าย
+    <select name="dept_id"><option value="">—</option>
+      <% depts.forEach(function (d) { %><option value="<%= d.id %>"><%= d.name %></option><% }) %>
+    </select></label>
+  <button class="btn">ส่งคำขอ</button>
+</form>
+<%- include('_foot') %>

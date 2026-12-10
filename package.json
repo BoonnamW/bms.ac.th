@@ -11,7 +11,9 @@
     "start": "node --disable-warning=ExperimentalWarning server.js",
     "dev": "node --disable-warning=ExperimentalWarning --watch server.js",
     "setup": "node --disable-warning=ExperimentalWarning scripts/import-wp.mjs seed/bms-wp.json.gz --once && node --disable-warning=ExperimentalWarning scripts/add-standard-pages.mjs",
-    "fetch-media": "node --disable-warning=ExperimentalWarning scripts/fetch-wp-media.mjs"
+    "fetch-media": "node --disable-warning=ExperimentalWarning scripts/fetch-wp-media.mjs",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.mjs",
+    "import-supervision": "node --disable-warning=ExperimentalWarning scripts/import-supervision-users.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

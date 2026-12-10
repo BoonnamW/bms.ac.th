@@ -1,0 +1,5 @@
+<%- include('_head') %>
+<h1><%= title %></h1>
+<div class="alert <%= tone %>"><%= msg %></div>
+<% if (back) { %><p><a class="btn ghost" href="<%= back %>">ลองอีกครั้ง</a></p><% } %>
+<%- include('_foot') %>

@@ -1,0 +1,9 @@
+<%- include('_head') %>
+<h1>เข้าสู่ระบบบุคลากร</h1>
+<p class="sub">ใช้บัญชี Google @<%= domain %> ของโรงเรียน</p>
+<% if (ready) { %>
+<a class="btn" href="/account/google?next=<%= encodeURIComponent(next) %>">เข้าสู่ระบบด้วยบัญชี @<%= domain %></a>
+<% } else { %>
+<div class="alert err">ยังไม่ได้ตั้งค่าการเข้าสู่ระบบด้วย Google (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET)</div>
+<% } %>
+<%- include('_foot') %>
