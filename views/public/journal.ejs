@@ -29,7 +29,7 @@
       <a class="jcard" href="<%= href(feat) %>"<%- ext(feat) %> aria-hidden="true" tabindex="-1">
         <span class="jbook<%= feat.link ? ' ext' : '' %>">
           <span class="jb-top"><b><%= name %></b><small><%= feat.label %></small></span>
-          <span class="jb-img"><% if (feat.cover) { %><img src="<%= upl(feat.cover) %>" alt="" loading="lazy"><% } %><%- icon('bookopen', 40) %></span>
+          <span class="jb-img"><% if (feat.cover) { %><img src="<%= upl(feat.cover) %>" alt="" loading="lazy" <%- imgset(feat.cover, '(max-width: 860px) 100vw, 420px') %>><% } %><%- icon('bookopen', 40) %></span>
           <span class="jb-foot"><%= S.school_name %></span>
         </span>
       </a>

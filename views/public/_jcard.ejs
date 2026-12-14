@@ -3,7 +3,7 @@
 <a class="jcard" href="<%= out ? x.link : '/journal/' + x.slug %>"<%- out ? ' target="_blank" rel="noopener"' : '' %>>
   <span class="jbook<%= x.link ? ' ext' : '' %>" aria-hidden="true">
     <span class="jb-top"><b><%= name %></b><small><%= x.label %></small></span>
-    <span class="jb-img"><% if (x.cover) { %><img src="<%= upl(x.cover) %>" alt="" loading="lazy"><% } %><%- icon('bookopen', 30) %></span>
+    <span class="jb-img"><% if (x.cover) { %><img src="<%= upl(x.cover) %>" alt="" loading="lazy" <%- imgset(x.cover, '(max-width: 640px) 50vw, 240px') %>><% } %><%- icon('bookopen', 30) %></span>
     <span class="jb-foot"><%= x.link ? 'E-Book' : (x.number ? 'ฉบับที่ ' + x.number : S.school_name) %></span>
   </span>
   <span class="jcard-m"><b><%= x.label %></b><small><%= x.link ? 'E-Book (ลิงก์ภายนอก)' : (x.number ? 'ฉบับที่ ' + x.number + ' · ' : '') + x.n + ' บทความ' %></small>

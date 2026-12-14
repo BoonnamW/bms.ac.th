@@ -41,7 +41,7 @@
       <section class="pset" aria-labelledby="awPics">
         <div class="pset-h"><h2 id="awPics"><%- icon('image', 20) %> รูปภาพ <small><%= images.length.toLocaleString('th-TH') %> ภาพ</small></h2></div>
         <ul class="pgrid" data-lightbox data-caption="<%= a.title %>">
-          <% images.forEach(function (x, i) { %><li><a href="<%= upl(x) %>"><img src="<%= upl(x) %>" alt="<%= a.title %> ภาพที่ <%= i + 1 %>" loading="lazy"></a></li><% }) %>
+          <% images.forEach(function (x, i) { %><li><a href="<%= upl(x) %>"><img src="<%= upl(x) %>" alt="<%= a.title %> ภาพที่ <%= i + 1 %>" loading="lazy" <%- imgset(x, '(max-width: 640px) 50vw, 260px') %>></a></li><% }) %>
         </ul>
       </section>
       <% } %>

@@ -136,6 +136,8 @@ npm run dev          # (ระหว่างแก้โค้ด) เปิด
 - ตัวแปร: `DATA_PATH` (โฟลเดอร์นอก `public_html` เช่น `~/bms-data`), `SITE_URL`, `ADMIN_PASSWORD`, `TRUST_PROXY=1`
   และถ้าเว็บ WordPress เดิมอยู่บนโฮสต์เดียวกัน `WP_UPLOADS_DIR=<public_html>/bs/wp-content/uploads` (ใช้รูปเดิมได้เลย ไม่ต้องคัดลอก)
 - กด Run NPM Install → Run JS script `setup` (นำเข้าเนื้อหาครั้งแรก) → Restart
+- รูปที่อัปโหลดจากหลังบ้านมีรูปย่อ WebP (`uploads/w/…` สร้างเมื่อมีคนเปิดดูครั้งแรก) ผ่านแพ็กเกจ `sharp` ซึ่ง Run NPM Install ติดตั้งให้
+  ถ้าโฮสต์ติดตั้ง `sharp` ไม่ได้ (log ขึ้น “ไม่พบ sharp”) เว็บยังใช้งานได้ปกติ แค่ส่งรูปขนาดเต็มเหมือนเดิม
 - ทดสอบที่ subdomain ก่อน (เช่น new.bms.ac.th) แล้วค่อยเปลี่ยน Application URL เป็นโดเมนหลัก
 - ไฟล์ใน `public_html` ที่มีอยู่จริงถูกส่งตรงโดยไม่ผ่านแอป: ต้องเปลี่ยนชื่อ `index.html` / `index.php` เดิม
   และเอากฎ rewrite เดิมใน `public_html/.htaccess` ออก (เช่นของ Website Builder ที่ส่งทุกลิงก์ไป `index.php`) — ห้ามแตะบล็อก `CLOUDLINUX ...`

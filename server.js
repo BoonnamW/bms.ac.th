@@ -13,6 +13,7 @@ import { themeCss } from './lib/colors.js';
 import { gdriveMedia, status as driveStatus } from './lib/gdrive.js';
 import { mourning } from './lib/popups.js';
 import { imgset } from './lib/media.js';
+import { thumbRoute } from './lib/thumbs.js';
 import { siteOrigin, canonicalHost } from './lib/site.js';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -107,6 +108,7 @@ const uploadsStatic = (dir) => express.static(dir, {
   setHeaders: (res) => res.setHeader('Content-Disposition', 'inline'),
 });
 if (process.env.WP_UPLOADS_DIR) app.use('/uploads/wp', uploadsStatic(WP_DIR)); // โฟลเดอร์ wp-content/uploads ของเว็บเดิมบนโฮสต์เดียวกัน
+app.get('/uploads/w/:w/:file', thumbRoute); // รูปย่อ WebP ของรูปที่อัปโหลด (สร้างเมื่อมีคนเปิดดูครั้งแรก)
 app.use('/uploads', uploadsStatic(UPLOAD_DIR));
 app.use('/uploads/wp', wpMedia(WP_MEDIA_URL)); // ไฟล์ที่ยังไม่มีในเครื่อง → ดึงจากเว็บเดิมมาเก็บไว้
 app.get('/gdrive/:size/:file', gdriveMedia()); // รูปย่อจากโฟลเดอร์ Google Drive ที่ใช้บนเว็บ

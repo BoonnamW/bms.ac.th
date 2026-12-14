@@ -22,5 +22,8 @@
     "helmet": "^8.3.0",
     "multer": "^2.5.0",
     "sanitize-html": "^2.18.2"
+  },
+  "optionalDependencies": {
+    "sharp": "^0.34.5"
   }
 }

@@ -22,7 +22,15 @@
   <meta property="og:site_name" content="<%= S.school_name %>">
   <meta property="og:title" content="<%= title || S.school_name %>">
   <meta property="og:description" content="<%= metaDesc %>">
-  <% if (typeof ogImage !== 'undefined' && ogImage) { %><meta property="og:image" content="<%= /^https:/.test(ogImage) ? ogImage : origin + ogImage %>"><% } %>
+  <%# ที่อยู่หลักของหน้า: ตัดพารามิเตอร์ติดตาม (fbclid, utm_…) ออก คงไว้เฉพาะเลขหน้า — Google นับลิงก์แชร์ทุกแบบเป็นหน้าเดียวกัน %>
+  <% var pageNo = String(url).match(/[?&]page=(\d+)/); var canonical = origin + dec(path).split('/').map(encodeURIComponent).join('/') + (pageNo && pageNo[1] !== '1' ? '?page=' + pageNo[1] : ''); %>
+  <link rel="canonical" href="<%= canonical %>">
+  <meta property="og:url" content="<%= canonical %>">
+  <meta property="og:type" content="website">
+  <%# ไม่มีรูปของหน้า = ภาพโรงเรียน (แชร์ลิงก์ใน Facebook / LINE แล้วมีรูปขึ้นเสมอ) %>
+  <% var shareImg = typeof ogImage !== 'undefined' && ogImage ? ogImage : '/img/hero.jpg'; %>
+  <meta property="og:image" content="<%= /^https:/.test(shareImg) ? shareImg : origin + shareImg %>">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="<%= S.primary %>">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/img/favicon-32.png" type="image/png">
