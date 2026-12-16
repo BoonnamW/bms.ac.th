@@ -19,7 +19,7 @@
     แต่รุ่นนี้ใช้แพ็กเกจต่างจากเดิม จึงยังไม่สลับให้อัตโนมัติ</p>
   <ol>
     <li>DirectAdmin → Setup Node.js App → กด <b>STOP APP</b></li>
-    <li>File Manager (โฟลเดอร์บนสุด) เปลี่ยนชื่อ: <code><%= base(prevDir) %></code> → <code><%= base(prevDir) %>-<i>เลขที่ยังไม่มี</i></code> ·
+    <li>File Manager (โฟลเดอร์บนสุด) เปลี่ยนชื่อ: <code><%= base(prevDir) %></code> (ถ้ามี) → <code><%= base(prevDir) %>-<i>เลขที่ยังไม่มี</i></code> ·
       <code><%= base(prevDir).replace(/-prev$/, '') %></code> → <code><%= base(prevDir) %></code> ·
       <code><%= base(next) %></code> → <code><%= base(prevDir).replace(/-prev$/, '') %></code></li>
     <li>กด <b>Run NPM Install</b></li>

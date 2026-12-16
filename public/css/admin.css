@@ -224,5 +224,5 @@ form.dirty .ar-status{color:#8a5a00}
 .upd-ver{font-size:1.15rem;margin-bottom:4px}.upd-ver code{font-size:1.1rem}
 .alert.upd-new{background:#fff4e5;color:#8a4b00}
 .upd-list{display:grid;gap:10px;padding-left:20px}.upd-list li b{display:block;font-weight:600}.upd-list small{color:#667085}
-.upd-staged{border:2px solid #f5c26b}.upd-staged ol{display:grid;gap:8px;padding-left:22px}
+.upd-staged{border:2px solid #f5c26b;margin-bottom:18px}.upd-staged ol{display:grid;gap:8px;padding-left:22px}
 .upd-wait{max-width:640px}.upd-wait.ok [data-update-msg]{color:#166534;font-weight:600}

@@ -372,7 +372,7 @@ r.get('/update', requireAuth, requireAdmin, (req, res) => renderUpdate(req, res)
 const waitPage = (req, res, verb) => (version, sameDeps = true) => new Promise((ok, fail) =>
   res.render('admin/update-wait', { title: 'อัปเดตเว็บไซต์', version, verb, npm: !sameDeps }, (e, html) => (e ? fail(e) : ok(html))));
 const sendAndRestart = (res, html) => {
-  res.on('finish', () => setTimeout(() => process.exit(0), 200));
+  res.once('close', () => setTimeout(() => process.exit(0), 200)); // ส่งเสร็จหรือผู้ใช้ปิดหน้าไปก่อน — ออกเหมือนกัน
   res.set('Cache-Control', 'no-store').send(html);
 };
 r.post('/update', requireAuth, requireAdmin, csrfCheck, async (req, res) => {
