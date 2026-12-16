@@ -348,12 +348,42 @@ r.post('/backup', requireAuth, requireAdmin, csrfCheck, async (req, res, next) =
 });
 
 // ---------- พื้นที่บนโฮสต์ (เฉพาะผู้ดูแลระบบ) — สแกนขนาดโฟลเดอร์เบื้องหลัง ดู lib/storage.js ----------
-r.get('/storage', requireAuth, requireAdmin, (req, res) => {
+function renderStorage(req, res, extra = {}) {
   if (!storage.status().result && !storage.status().running) storage.startScan(); // เปิดครั้งแรก = เริ่มสแกนเลย
   const { running, result } = storage.status();
   const rel = String(req.query.p || '').split('/').filter((s) => s && s !== '.' && s !== '..').join('/');
   const node = result ? storage.nodeAt(rel) : null;
-  res.render('admin/storage', { title: 'พื้นที่บนโฮสต์', running, result, rel, node: node || result?.tree || null, hint: storage.hint });
+  res.status(extra.status || 200).render('admin/storage', {
+    title: 'พื้นที่บนโฮสต์', running, result, rel, node: node || result?.tree || null, hint: storage.hint,
+    notice: extra.notice || '', error: extra.error || '',
+  });
+}
+r.get('/storage', requireAuth, requireAdmin, (req, res) => renderStorage(req, res));
+// ดาวน์โหลดไฟล์เดิมที่ไม่ได้ใช้เป็น ZIP ส่วนละไม่เกิน 1 GB (ส่งตรงจากดิสก์ ไม่สร้างไฟล์ชั่วคราว)
+r.post('/storage/zip', requireAuth, requireAdmin, csrfCheck, async (req, res) => {
+  const n = Math.max(1, parseInt(req.body.part, 10) || 1);
+  res.set({ 'Content-Type': 'application/zip', 'Content-Disposition': `attachment; filename="old-wordpress-files-part${n}.zip"`, 'Cache-Control': 'no-store' });
+  try {
+    await storage.writeUnusedZip(res, n);
+    res.end();
+  } catch (e) {
+    if (!res.headersSent) { res.removeHeader('Content-Disposition'); return renderStorage(req, res, { error: e.message, status: 500 }); }
+    console.error('สร้าง ZIP ไม่สำเร็จ:', e);
+    res.destroy(e);
+  }
+});
+r.post('/storage/clean', requireAuth, requireAdmin, csrfCheck, async (req, res) => {
+  const mb = (b) => `${(b / 1048576).toLocaleString('th-TH', { maximumFractionDigits: 0 })} MB`;
+  try {
+    let out;
+    if (req.body.what === 'unused') {
+      if (req.body.saved !== '1') return renderStorage(req, res, { error: 'ติ๊ก "เก็บไฟล์ ZIP ครบทุกส่วนแล้ว" ก่อนลบ', status: 400 });
+      out = await storage.deleteUnused();
+    } else if (req.body.what === 'dups') out = await storage.deleteDups();
+    else return renderStorage(req, res, { error: 'คำขอไม่ถูกต้อง', status: 400 });
+    storage.startScan();
+    renderStorage(req, res, { notice: `ลบแล้ว ${out.files.toLocaleString('th-TH')} ไฟล์ ได้พื้นที่คืนประมาณ ${mb(out.bytes)}${out.failed ? ` (ลบไม่ได้ ${out.failed} ไฟล์)` : ''} — กำลังสแกนใหม่` });
+  } catch (e) { renderStorage(req, res, { error: e.message, status: 500 }); }
 });
 r.post('/storage/scan', requireAuth, requireAdmin, csrfCheck, (req, res) => {
   storage.startScan();
