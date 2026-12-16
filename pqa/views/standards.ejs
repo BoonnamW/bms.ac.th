@@ -1,0 +1,27 @@
+<%- include('_head') %>
+<h1>มาตรฐานการศึกษาและเกณฑ์ ปีการศึกษา <%= year.year %></h1>
+<section class="card">
+  <h2>เกณฑ์ระดับคุณภาพ</h2>
+  <table class="rtbl">
+    <thead><tr><th>ระดับ</th><th>คะแนน</th><th>ค่าเฉลี่ยคะแนน</th><th>ร้อยละ</th></tr></thead>
+    <tbody>
+    <% C.levels.forEach(function (n, i) { %>
+      <tr><td><span class="lvb lv<%= i %>"><%= n %></span></td><td><%= 5 - i %></td>
+        <td><%= i === 0 ? '≥ ' + f2(C.avg_cuts[0]) : i === 4 ? '< ' + f2(C.avg_cuts[3]) : f2(C.avg_cuts[i]) + ' – ' + f2(C.avg_cuts[i - 1] - 0.01) %></td>
+        <td><%= i === 0 ? '≥ ' + C.pct_cuts[0] : i === 4 ? '< ' + C.pct_cuts[3] : C.pct_cuts[i] + ' – น้อยกว่า ' + C.pct_cuts[i - 1] %></td></tr>
+    <% }) %>
+    </tbody>
+  </table>
+</section>
+<section class="card">
+  <h2>มาตรฐาน ประเด็นพิจารณา และค่าเป้าหมาย</h2>
+  <ul class="tree">
+  <% (function walk(list) { list.forEach(function (n) { %>
+    <li><b><%= n.code %></b> <%= n.title %>
+      <% if (n.fill) { %><span class="tag"><%= FILLS[n.fill] %></span><% } %>
+      <% if (!n.children.length) { %><small class="muted">· <%= INPUTS[n.input] %><%= n.target ? ' · เป้าหมาย ' + (/^\d/.test(n.target) ? 'ร้อยละ ' + n.target : n.target) : '' %></small><% } %>
+      <% if (n.children.length) { %><ul><% walk(n.children); %></ul><% } %></li>
+  <% }); })(t); %>
+  </ul>
+</section>
+<%- include('_foot') %>

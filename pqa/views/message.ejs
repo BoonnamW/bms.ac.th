@@ -1,0 +1,7 @@
+<%- include('_head') %>
+<div class="card narrow">
+  <h1><%= title %></h1>
+  <p class="note <%= /ไม่|หมด|ผิด|ขัดข้อง/.test(title) ? 'warn' : 'ok' %>"><%= msg %></p>
+  <p><a class="btn btn-ghost" href="<%= back || '/' %>">← กลับ</a></p>
+</div>
+<%- include('_foot') %>

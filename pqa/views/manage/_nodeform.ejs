@@ -1,0 +1,7 @@
+<input type="hidden" name="_csrf" value="<%= csrf %>">
+<label class="fld w-code"><span>ข้อ</span><input name="code" value="<%= n.code || '' %>" maxlength="20"></label>
+<label class="fld w-title"><span>ชื่อ / ประเด็นพิจารณา</span><input name="title" value="<%= n.title || '' %>" required maxlength="400"></label>
+<label class="fld"><span>ผู้กรอก</span><select name="fill"><% Object.keys(FILLS).forEach(function (k) { %><option value="<%= k %>"<%= (n.fill || '') === k ? ' selected' : '' %>><%= FILLS[k] %></option><% }) %></select></label>
+<label class="fld"><span>รูปแบบผล (ข้อย่อยสุด)</span><select name="input"><% Object.keys(INPUTS).forEach(function (k) { %><option value="<%= k %>"<%= (n.input || 'level') === k ? ' selected' : '' %>><%= INPUTS[k] %></option><% }) %></select></label>
+<label class="fld"><span>ค่าเป้าหมาย</span><input name="target" value="<%= n.target || '' %>" maxlength="60" list="targets" placeholder="เช่น 50 หรือ <%= C.levels[1] %>"></label>
+<label class="fld w-sort"><span>ลำดับ</span><input name="sort" type="number" value="<%= n.sort == null ? '' : n.sort %>"></label>

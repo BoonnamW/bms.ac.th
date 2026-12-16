@@ -1,0 +1,22 @@
+<%- include('../_head') %>
+<h1>มาตรฐาน ประเด็น และตัวชี้วัด · ปีการศึกษา <%= year.year %></h1>
+<%- include('_tabs') %>
+<datalist id="targets"><% C.levels.forEach(function (n) { %><option value="<%= n %>"><% }) %><option value="50"><option value="สามารถ"></datalist>
+<p class="note small">“ผู้กรอก” ตั้งที่ข้อใด ข้อนั้นเป็นหน่วยส่งงาน: <b>ครูทุกคนประเมินตนเอง</b> (เช่น มาตรฐานที่ 2) หรือ <b>ผู้รับผิดชอบที่มอบหมาย</b> (เช่น 1.1, 3.1) · ค่าเป้าหมายเป็นตัวเลข = ร้อยละ หรือชื่อระดับคุณภาพ ·
+  ลบข้อแล้วข้อย่อยและผลที่กรอกไว้ในข้อนั้นจะถูกลบด้วย</p>
+<% (function walk(list, depth) { list.forEach(function (n) { %>
+<details class="node d<%= depth %>" id="n<%= n.id %>"<%= depth < 2 ? ' open' : '' %>>
+  <summary><b><%= n.code %></b> <%= n.title %><% if (n.fill) { %> <span class="tag"><%= FILLS[n.fill] %></span><% } %><% if (n.target) { %> <small class="muted">เป้าหมาย <%= n.target %></small><% } %></summary>
+  <form method="post" action="/manage/nodes/<%= n.id %><%= yq %>" class="node-form row"><%- include('_nodeform', { n: n }) %><button class="btn btn-sm">บันทึก</button></form>
+  <form method="post" action="/manage/nodes/<%= n.id %>/delete<%= yq %>" class="inline" data-confirm="ลบข้อ <%= n.code %> และข้อย่อยทั้งหมด รวมถึงผลที่กรอกไว้? กู้คืนไม่ได้"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="linkbtn warn">ลบข้อนี้</button></form>
+  <% walk(n.children, depth + 1); %>
+  <details class="add"><summary>+ เพิ่มข้อย่อยใน <%= n.code %></summary>
+    <form method="post" action="/manage/nodes<%= yq %>" class="node-form row"><input type="hidden" name="parent_id" value="<%= n.id %>"><%- include('_nodeform', { n: { code: n.code + '.' + (n.children.length + 1) } }) %><button class="btn btn-sm">+ เพิ่ม</button></form>
+  </details>
+</details>
+<% }); })(t, 0); %>
+<section class="card">
+  <h2>+ เพิ่มมาตรฐาน</h2>
+  <form method="post" action="/manage/nodes<%= yq %>" class="node-form row"><%- include('_nodeform', { n: { code: String(t.length + 1) } }) %><button class="btn btn-sm">+ เพิ่ม</button></form>
+</section>
+<%- include('../_foot') %>

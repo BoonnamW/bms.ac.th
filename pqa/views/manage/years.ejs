@@ -1,0 +1,29 @@
+<%- include('../_head') %>
+<h1>ปีการศึกษา</h1>
+<%- include('_tabs') %>
+<section class="card">
+  <h2>ปีการศึกษาทั้งหมด</h2>
+  <table class="rtbl">
+    <thead><tr><th>ปี</th><th>กำหนดส่ง</th><th></th></tr></thead>
+    <tbody>
+    <% years.forEach(function (y) { %>
+    <tr><td><b><%= y.year %></b><%= y.id === year.id ? ' (กำลังดู)' : '' %></td>
+      <td><form method="post" action="/manage/years/<%= y.id %>" class="row"><input type="hidden" name="_csrf" value="<%= csrf %>">
+        <input type="date" name="due_date" value="<%= y.due_date || '' %>" aria-label="กำหนดส่ง ปี <%= y.year %>"><button class="btn btn-sm btn-ghost">บันทึก</button></form></td>
+      <td><a href="/manage?y=<%= y.year %>">จัดการปีนี้ →</a></td></tr>
+    <% }) %>
+    </tbody>
+  </table>
+</section>
+<section class="card">
+  <h2>เพิ่มปีการศึกษา</h2>
+  <p class="muted">คัดลอกมาตรฐาน ตัวชี้วัด ค่าเป้าหมาย เกณฑ์ และผู้รับผิดชอบจากปีที่เลือก (ผลการประเมินไม่คัดลอก) — ไม่เลือก = คัดลอกจากปีล่าสุด</p>
+  <form method="post" action="/manage/years" class="row">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label class="fld"><span>ปีการศึกษา (พ.ศ.)</span><input name="year" type="number" min="2500" max="2700" required value="<%= (years[0] ? years[0].year : 2569) + 1 %>"></label>
+    <label class="fld"><span>คัดลอกจาก</span><select name="copy_from"><% years.forEach(function (y) { %><option value="<%= y.year %>"><%= y.year %></option><% }) %></select></label>
+    <label class="fld"><span>กำหนดส่ง</span><input type="date" name="due_date"></label>
+    <button class="btn">+ เพิ่มปี</button>
+  </form>
+</section>
+<%- include('../_foot') %>

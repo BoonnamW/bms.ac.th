@@ -15,6 +15,7 @@ import { gdriveMedia, status as driveStatus } from './lib/gdrive.js';
 import { mourning } from './lib/popups.js';
 import { imgset } from './lib/media.js';
 import { siteOrigin, canonicalHost } from './lib/site.js';
+import pqaApp, { PQA_HOST } from './pqa/app.js';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 
@@ -75,6 +76,8 @@ app.use((req, res, next) => {
   next();
 });
 
+// ระบบย่อยบน subdomain ของตัวเอง (โค้ดและฐานข้อมูลชุดเดียวกัน): pqa.bms.ac.th = ระบบประกันคุณภาพ
+app.use((req, res, next) => (PQA_HOST && String(req.hostname || '').toLowerCase() === PQA_HOST ? pqaApp(req, res, next) : next()));
 app.use(canonicalHost);
 app.use(compression({ threshold: 1024 })); // gzip/brotli หน้าเว็บ CSS JS (รูปและฟอนต์บีบอัดอยู่แล้ว ไม่บีบซ้ำ)
 app.use((req, res, next) => { req.cookies = parseCookies(req.headers.cookie); next(); });
@@ -143,7 +146,7 @@ const pageLocals = (req, res) => {
 app.use((req, res, next) => { pageLocals(req, res); next(); });
 
 app.use('/admin', adminRoutes);
-app.use('/', accountRoutes); // บัญชีบุคลากรกลาง + SSO ให้ระบบย่อย (pqa.bms.ac.th ฯลฯ)
+app.use('/', accountRoutes); // บัญชีบุคลากรกลาง + SSO ให้ระบบย่อย (ระบบภายนอก)
 app.use('/', publicRoutes);
 // โฟลเดอร์ของระบบบนโฮสต์เดิมที่ยังใช้งาน (ตั้งในหลังบ้าน): รูป/เอกสารเก็บสำเนาไว้ หน้าอื่นส่งต่อไปที่โฮสต์เดิม
 const oldPaths = () => oldFolders(getSettings().old_paths);

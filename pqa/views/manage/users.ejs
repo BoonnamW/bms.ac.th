@@ -1,0 +1,17 @@
+<%- include('../_head') %>
+<h1>ผู้ใช้และผู้ดูแลระบบ</h1>
+<%- include('_tabs') %>
+<p class="muted"><b>ผู้ดูแลระบบ</b> (รองผู้อำนวยการฝ่ายวิชาการ / หัวหน้างานประกันคุณภาพ) แก้ไขได้ทุกอย่าง: มาตรฐาน ตัวชี้วัด เกณฑ์ ผลคะแนน ผู้รับผิดชอบ และตรวจงาน ·
+  ผู้บริหาร (รองฯ / ผอ.) ดูแดชบอร์ดรายคนได้ · ชื่อ กลุ่มสาระ บทบาท แก้ที่เว็บโรงเรียน</p>
+<div class="table-wrap"><table class="rtbl">
+  <thead><tr><th>ชื่อ</th><th>อีเมล</th><th>กลุ่มสาระ/ฝ่าย</th><th>บทบาท</th><th>ผู้ดูแลระบบ</th></tr></thead>
+  <tbody>
+  <% users.forEach(function (u) { %>
+  <tr class="<%= u.active ? '' : 'muted' %>"><td><%= u.name %><%= u.active ? '' : ' (ปิดใช้งาน)' %></td><td><%= u.email || '–' %></td><td><%= u.dept || '–' %></td><td><%= u.role %></td>
+    <td><form method="post" action="/manage/users/<%= u.id %>/admin" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>">
+      <input type="hidden" name="is_admin" value="<%= u.is_admin ? 0 : 1 %>">
+      <button class="btn btn-sm <%= u.is_admin ? '' : 'btn-ghost' %>"><%= u.is_admin ? '✓ ผู้ดูแล (กดเพื่อยกเลิก)' : 'ตั้งเป็นผู้ดูแล' %></button></form></td></tr>
+  <% }) %>
+  </tbody>
+</table></div>
+<%- include('../_foot') %>

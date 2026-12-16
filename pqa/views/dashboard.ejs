@@ -1,0 +1,73 @@
+<%- include('_head') %>
+<h1>แดชบอร์ด ปีการศึกษา <%= year.year %></h1>
+<% if (year.due_date) { %><p class="muted">กำหนดส่ง <%= thDate(year.due_date) %></p><% } %>
+
+<div class="kpis">
+  <div class="kpi"><span>ส่งงานแล้วทั้งหมด</span><b><%= p.overallPct %>%</b><%- include('_bar', { value: p.overallPct }) %></div>
+  <div class="kpi"><span>ครูประเมินตนเอง (ส่งแล้ว)</span><b><%= p.self.submitted + p.self.approved %>/<%= p.self.expected %></b><small>ตรวจผ่าน <%= p.self.approved %> · ส่งกลับ <%= p.self.returned %></small></div>
+  <div class="kpi"><span>ประเด็นที่มอบหมาย (ส่งแล้ว)</span><b><%= p.assignedDone %>/<%= p.assigned.length %></b></div>
+  <div class="kpi"><span>รอตรวจ</span><b><%= p.pendingReview %></b></div>
+</div>
+
+<section class="card">
+  <h2>ผลการประเมินตามมาตรฐาน</h2>
+  <p class="muted small">นับเฉพาะงานที่ตรวจผ่านแล้ว · ข้อที่มีข้อย่อยใช้ค่าเฉลี่ยคะแนนของข้อย่อย (<% C.levels.forEach(function (n, i) { %><%= n %> = <%= 5 - i %><%= i < 4 ? ' · ' : '' %><% }) %>)</p>
+  <% t.forEach(function (s) { %>
+  <details class="std" open>
+    <summary><b>มาตรฐานที่ <%= s.code %> <%= s.title %></b> <%- include('_lv', { r: R.get(s.id) }) %></summary>
+    <div class="table-wrap"><table class="rtbl">
+      <thead><tr><th>ข้อ</th><th>ประเด็นพิจารณา</th><th>เป้าหมาย</th><th>ผล</th></tr></thead>
+      <tbody>
+      <% (function walk(list, depth) { list.forEach(function (n) { var r = R.get(n.id); %>
+        <tr class="d<%= depth %>"><td class="nowrap"><%= n.code %></td><td><%= n.title %><% if (r && r.m3 !== undefined) { %><br><small class="muted">ม.3 <%= r.m3 == null ? '–' : f2(r.m3) %> · ม.6 <%= r.m6 == null ? '–' : f2(r.m6) %></small><% } %></td>
+          <td class="nowrap"><%= n.target ? (/^\d/.test(n.target) ? 'ร้อยละ ' + n.target : n.target) : '–' %></td><td><%- include('_lv', { r: r }) %></td></tr>
+      <% walk(n.children, depth + 1); }); })(s.children, 1); %>
+      </tbody>
+    </table></div>
+  </details>
+  <% }) %>
+</section>
+
+<div class="grid2">
+<section class="card">
+  <h2>ครูประเมินตนเอง รายกลุ่มสาระ</h2>
+  <% if (!p.self.byDept.length) { %><p class="muted">ยังไม่มีรายชื่อครู (เพิ่มที่เว็บโรงเรียน → หลังบ้าน → บัญชีบุคลากร)</p><% } %>
+  <table class="rtbl">
+    <thead><tr><th>กลุ่มสาระ/ฝ่าย</th><th>ส่งแล้ว</th><th class="w40"></th></tr></thead>
+    <tbody>
+    <% p.self.byDept.forEach(function (d) { var pc = d.expected ? d.done / d.expected * 100 : 0; %>
+      <tr><td><%= d.name %></td><td class="nowrap"><%= d.done %>/<%= d.expected %></td><td><%- include('_bar', { value: pc }) %></td></tr>
+    <% }) %>
+    </tbody>
+  </table>
+</section>
+<section class="card">
+  <h2>ประเด็นที่มอบหมาย</h2>
+  <table class="rtbl">
+    <thead><tr><th>ข้อ</th><th>ผู้รับผิดชอบ</th><th>สถานะ</th></tr></thead>
+    <tbody>
+    <% p.assigned.forEach(function (a) { %>
+      <tr><td><% if (all) { %><a href="/entry/<%= a.unit.id %>/0"><%= a.unit.code %></a><% } else { %><%= a.unit.code %><% } %> <small class="muted"><%= a.unit.title %></small></td>
+        <td><%= a.owners.map(function (o) { return o.name; }).join(', ') || '–' %></td><td><%- include('_status', { s: a.status }) %></td></tr>
+    <% }) %>
+    </tbody>
+  </table>
+</section>
+</div>
+
+<% if (people.length) { %>
+<section class="card">
+  <h2>รายชื่อครู<%= all ? '' : 'ในกลุ่มสาระ' %> (<%= people.length %> คน)</h2>
+  <% var missing = people.filter(function (x) { return !['submitted', 'approved'].includes(x.status); }); %>
+  <% if (missing.length) { %><p class="note warn">ยังไม่ส่ง <%= missing.length %> คน: <%= missing.map(function (x) { return x.name; }).join(', ') %></p><% } %>
+  <div class="table-wrap"><table class="rtbl">
+    <thead><tr><th>ชื่อ</th><th>กลุ่มสาระ</th><th>สถานะ</th></tr></thead>
+    <tbody>
+    <% people.forEach(function (x) { %>
+      <tr><td><% if (p.self.units[0]) { %><a href="/entry/<%= p.self.units[0].id %>/<%= x.id %>"><%= x.name %></a><% } else { %><%= x.name %><% } %></td><td><%= x.dept || '–' %></td><td><%- include('_status', { s: x.status }) %></td></tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+</section>
+<% } %>
+<%- include('_foot') %>

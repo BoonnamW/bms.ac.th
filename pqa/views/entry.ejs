@@ -1,0 +1,109 @@
+<%- include('_head') %>
+<%
+  var vals = entry ? entry.data.values : {}, evs = entry ? entry.data.evidence : {};
+  var st = entry ? entry.status : 'none';
+  function lv(id) { if (posted) { var x = posted['v_' + id]; return x === undefined || x === '' ? null : Number(x); } var v = vals[id]; return Number.isInteger(v) ? v : null; }
+  function pc(id, k) { if (posted) return posted[(k === 'p' ? 'p' : k) + '_' + id] || ''; var v = vals[id]; if (v == null) return ''; if (k === 'p') return v; return v[k] == null ? '' : v[k]; }
+  function ev(id) { return posted ? (posted['ev_' + id] || '') : (evs[id] || ''); }
+  function txt(k) { return posted ? (posted[k] || '') : (entry ? entry.data[k] || '' : ''); }
+  var dis = editable ? '' : ' disabled';
+%>
+<p class="crumbs no-print"><a href="/<%= yq %>">← งานของฉัน</a></p>
+<div class="hero">
+  <div>
+    <h1><%= unit.code %> <%= unit.title %></h1>
+    <p class="muted">
+      ปีการศึกษา <%= year.year %> ·
+      <% if (unit.fill === 'self') { %>ประเมินตนเอง: <b><%= ownerUser.name %></b><%= ownerUser.dept ? ` (${ownerUser.dept})` : '' %>
+      <% } else { %>ผลระดับโรงเรียน · ผู้รับผิดชอบ: <b><%= owners.length ? owners.map(function (o) { return o.name; }).join(', ') : 'ยังไม่ได้มอบหมาย' %></b><% } %>
+    </p>
+  </div>
+  <div><%- include('_status', { s: st }) %><% if (entry && entry.updated_at) { %><br><small class="muted">บันทึกล่าสุด <%= entry.updated_at %></small><% } %></div>
+</div>
+
+<% if (saved === 'submit') { %><p class="note ok">ส่งงานแล้ว — รอผู้ดูแลระบบประกันคุณภาพตรวจ</p><% } else if (saved === 'draft') { %><p class="note ok">บันทึกร่างแล้ว</p><% } %>
+<% if (error) { %><p class="note warn" role="alert"><%= error %></p><% } %>
+<% if (st === 'returned' && entry.review_note) { %><p class="note warn">ผู้ตรวจส่งกลับให้แก้ไข: <b><%= entry.review_note %></b></p><% } %>
+<% if (!editable && ['submitted', 'approved'].includes(st) && !me.is_admin) { %><p class="note">ส่งงานแล้ว แก้ไขไม่ได้จนกว่าผู้ตรวจจะส่งกลับ</p><% } %>
+<% if (me.is_admin && editable && ['submitted', 'approved'].includes(st)) { %><p class="note">คุณเป็นผู้ดูแลระบบ — แก้ไขผลได้ สถานะงานคงเดิม และระบบบันทึกประวัติการแก้ไข</p><% } %>
+
+<% if (me.is_admin && entry && ['submitted', 'approved', 'returned'].includes(st)) { %>
+<section class="card review-box no-print">
+  <h2>ตรวจงาน</h2>
+  <form method="post" action="/manage/review/<%= entry.id %>" class="stack">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <input type="hidden" name="back" value="/entry/<%= unit.id %>/<%= owner %>">
+    <label class="fld"><span>ความเห็น / สิ่งที่ต้องแก้ไข (จำเป็นเมื่อส่งกลับ)</span><textarea name="note" rows="2" maxlength="2000"><%= entry.review_note || '' %></textarea></label>
+    <div class="row">
+      <% if (st !== 'approved') { %><button class="btn" name="action" value="approve">ตรวจผ่าน</button><% } %>
+      <% if (st !== 'returned') { %><button class="btn btn-ghost" name="action" value="return">ส่งกลับแก้ไข</button><% } %>
+      <% if (st === 'approved') { %><button class="btn btn-ghost" name="action" value="reopen">ยกเลิกการตรวจผ่าน (กลับเป็นร่าง)</button><% } %>
+    </div>
+  </form>
+</section>
+<% } %>
+
+<form method="post" action="/entry/<%= unit.id %>/<%= owner %>" class="entry-form">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <section class="card">
+    <h2><%= unit.fill === 'self' ? 'ประเมินตนเองรายข้อ' : 'ผลการดำเนินงาน' %></h2>
+    <p class="muted small">ระดับคุณภาพ: <% C.levels.forEach(function (n, i) { %><span class="lvb lv<%= i %>"><%= n %></span> <% }) %></p>
+    <div class="table-wrap">
+    <table class="etbl">
+      <thead><tr><th>ข้อ</th><th>ประเด็นพิจารณา</th><th>ค่าเป้าหมาย</th><th>ผล</th></tr></thead>
+      <tbody>
+      <% leaves.forEach(function (l) { %>
+        <% if (l.parent && l.parent.id !== unit.id && l.parent !== (leaves[leaves.indexOf(l) - 1] || {}).parent) { %>
+        <tr class="grp"><td><%= l.parent.code %></td><td colspan="3"><b><%= l.parent.title %></b></td></tr>
+        <% } %>
+        <tr>
+          <td class="nowrap"><%= l.code %></td>
+          <td><%= l.title %></td>
+          <td class="nowrap"><%= l.target ? (/^\d/.test(l.target) ? 'ร้อยละ ' + l.target : l.target) : '–' %></td>
+          <td>
+            <% if (l.input === 'percent2') { %>
+              <div class="pct2"><label>ม.3 <input type="number" name="m3_<%= l.id %>" min="0" max="100" step="0.01" value="<%= pc(l.id, 'm3') %>"<%= dis %>></label>
+              <label>ม.6 <input type="number" name="m6_<%= l.id %>" min="0" max="100" step="0.01" value="<%= pc(l.id, 'm6') %>"<%= dis %>></label></div>
+            <% } else if (l.input === 'percent') { %>
+              <label>ร้อยละ <input type="number" name="p_<%= l.id %>" min="0" max="100" step="0.01" value="<%= pc(l.id, 'p') %>"<%= dis %>></label>
+            <% } else { %>
+              <div class="lvpick" role="radiogroup" aria-label="ระดับคุณภาพ ข้อ <%= l.code %>">
+              <% C.levels.forEach(function (n, i) { %>
+                <label class="lvopt lv<%= i %>"><input type="radio" name="v_<%= l.id %>" value="<%= i %>"<%= lv(l.id) === i ? ' checked' : '' %><%= dis %>><span><%= n %></span></label>
+              <% }) %>
+              </div>
+            <% } %>
+          </td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>หลักฐาน</h2>
+    <p class="muted small">วางลิงก์ Google Drive (โฟลเดอร์หรือไฟล์) บรรทัดละ 1 ลิงก์ — ตั้งค่าการแชร์ให้บุคลากรในโรงเรียนเปิดดูได้</p>
+    <% evNodes.forEach(function (n) { var links = ev(n.id); %>
+      <label class="fld"><span><%= n.code %> <%= n.title %></span>
+        <textarea name="ev_<%= n.id %>" rows="2" placeholder="https://drive.google.com/..."<%= dis %>><%= links %></textarea></label>
+      <% if (!editable && links) { %><ul class="links"><% String(links).split('\n').forEach(function (u) { %><li><a href="<%= u %>" target="_blank" rel="noopener noreferrer"><%= u %></a></li><% }) %></ul><% } %>
+    <% }) %>
+  </section>
+
+  <% if (unit.fill === 'assigned') { %>
+  <section class="card">
+    <h2>คำอธิบาย</h2>
+    <label class="fld"><span>กระบวนการพัฒนา</span><textarea name="process" rows="5" maxlength="8000"<%= dis %>><%= txt('process') %></textarea></label>
+    <label class="fld"><span>ผลการดำเนินงาน</span><textarea name="result" rows="5" maxlength="8000"<%= dis %>><%= txt('result') %></textarea></label>
+  </section>
+  <% } %>
+
+  <% if (editable) { %>
+  <div class="sticky-save row">
+    <button class="btn btn-ghost" name="action" value="draft">บันทึกร่าง</button>
+    <% if (!(me.is_admin && ['submitted', 'approved'].includes(st))) { %><button class="btn" name="action" value="submit" data-confirm="ส่งงานให้ผู้ตรวจ? ส่งแล้วแก้ไขไม่ได้จนกว่าจะถูกส่งกลับ">ส่งงาน</button><% } %>
+  </div>
+  <% } %>
+</form>
+<%- include('_foot') %>

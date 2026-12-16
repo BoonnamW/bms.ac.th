@@ -1,0 +1,57 @@
+/* เพิ่มเติมสำหรับระบบประกันคุณภาพ (ใช้ร่วมกับ app.css ชุดเดียวกับระบบนิเทศ) */
+:root{--q0:#1f7a4d;--q1:#3b82c4;--q2:#b07a00;--q3:#c2591f;--q4:#b3261e}
+.year-pick{display:flex;justify-content:flex-end;margin:-4px 0 8px}.year-pick select{padding:4px 8px}
+.crumbs{margin:0 0 6px}.crumbs a{text-decoration:none}
+.tasks{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.task{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.task a{text-decoration:none;color:inherit;display:flex;flex-direction:column}.task a:hover b{color:var(--pri-d)}
+.task .note{flex-basis:100%;margin:0}
+.st{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.82rem;font-weight:600;white-space:nowrap;background:#eef0ee;color:#3c463f}
+.st-draft{background:#fff4d6;color:#7a5600}.st-submitted{background:#e3eefb;color:#1d4f86}.st-returned{background:#fde8e4;color:#9b2c1c}.st-approved{background:#e1f3e8;color:#1f6b3e}
+.lvb{display:inline-block;padding:1px 9px;border-radius:99px;font-size:.82rem;font-weight:600;color:#fff;white-space:nowrap}
+.lv0.lvb{background:var(--q0)}.lv1.lvb{background:var(--q1)}.lv2.lvb{background:var(--q2)}.lv3.lvb{background:var(--q3)}.lv4.lvb{background:var(--q4)}
+.tgt{font-size:.8rem;font-weight:600;white-space:nowrap}.tgt.ok{color:#1f6b3e}.tgt.no{color:#9b2c1c}
+.pbar{width:100%;height:8px;display:block;margin:4px 0}.pbar-bg{fill:#e8ebe8}.pbar-fill{fill:var(--sec)}
+.w40{width:40%}
+.etbl,.rtbl{width:100%;border-collapse:collapse}
+.etbl th,.etbl td,.rtbl th,.rtbl td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.etbl th,.rtbl th{font-size:.85rem;color:var(--muted);font-weight:600}
+.etbl tr.grp td{background:var(--soft)}
+.rtbl tr.d2 td:nth-child(2){padding-left:18px}.rtbl tr.d3 td:nth-child(2){padding-left:34px}
+.lvpick{display:flex;flex-wrap:wrap;gap:4px}
+.lvopt{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:.85rem;cursor:pointer;background:#fff}
+.lvopt input{margin:0}.lvopt:has(input:checked){color:#fff;border-color:transparent}
+.lvopt.lv0:has(input:checked){background:var(--q0)}.lvopt.lv1:has(input:checked){background:var(--q1)}.lvopt.lv2:has(input:checked){background:var(--q2)}
+.lvopt.lv3:has(input:checked){background:var(--q3)}.lvopt.lv4:has(input:checked){background:var(--q4)}
+.lvopt:has(input:disabled){cursor:default;opacity:.85}
+.pct2{display:flex;gap:10px;flex-wrap:wrap}.pct2 input,.etbl input[type=number]{width:7em}
+.fld textarea{width:100%}
+.links{margin:4px 0 12px;padding-left:20px;word-break:break-all}
+.sticky-save{position:sticky;bottom:0;background:var(--bg);padding:10px 0;justify-content:flex-end}
+.review-box{border-left:4px solid var(--pri)}
+.stack{display:flex;flex-direction:column;gap:8px}
+details.std{border-top:1px solid var(--line);padding:8px 0}details.std>summary{cursor:pointer;padding:6px 0}
+details.node{border-left:3px solid var(--line);padding:6px 0 6px 12px;margin:6px 0;background:var(--card)}
+details.node>summary{cursor:pointer;padding:4px 0}
+details.node.d0{border-left-color:var(--pri);background:var(--card);border-radius:8px}
+details.add>summary{cursor:pointer;color:var(--pri-d);font-size:.9rem;margin:6px 0}
+.node-form{align-items:flex-end;margin:6px 0}.node-form .fld{font-size:.82rem}
+.w-code input{width:6em}.w-title{flex:1 1 320px}.w-title input{width:100%}.w-sort input{width:5em}
+.linkbtn{background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:underline;font-size:.85rem}
+.inline-form{justify-content:flex-end}.inline-form input{min-width:180px}
+.multi{min-width:300px}
+.tree{padding-left:18px}.tree li{margin:3px 0}
+.detail{font-family:ui-monospace,monospace;font-size:.78rem;word-break:break-all}
+.login-card{text-align:center;margin-top:40px}
+@media print{.no-print{display:none!important}}
+.etbl th{white-space:nowrap}
+@media (min-width:900px){.lvpick{flex-wrap:nowrap}.etbl td:last-child{min-width:430px}}
+@media (max-width:640px){
+  .etbl thead{display:none}
+  .etbl tr{display:grid;grid-template-columns:3.2em 1fr;border-bottom:1px solid var(--line);padding:6px 0}
+  .etbl td{border:0;padding:3px 4px}
+  .etbl td:nth-child(3){grid-column:2;font-size:.82rem;color:var(--muted)}
+  .etbl td:nth-child(3)::before{content:"เป้าหมาย: "}
+  .etbl td:last-child{grid-column:1/-1}
+  .etbl tr.grp td:nth-child(2){grid-column:2}
+}

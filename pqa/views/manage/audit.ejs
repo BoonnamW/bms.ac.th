@@ -1,0 +1,12 @@
+<%- include('../_head') %>
+<h1>ประวัติการแก้ไข</h1>
+<%- include('_tabs') %>
+<div class="table-wrap"><table class="rtbl small">
+  <thead><tr><th>เวลา (UTC)</th><th>ผู้ทำ</th><th>การกระทำ</th><th>รายละเอียด</th></tr></thead>
+  <tbody>
+  <% rows.forEach(function (a) { %>
+  <tr><td class="nowrap"><%= a.at %></td><td><%= a.name || '–' %></td><td><code><%= a.action %></code></td><td class="detail"><%= a.detail %></td></tr>
+  <% }) %>
+  </tbody>
+</table></div>
+<%- include('../_foot') %>

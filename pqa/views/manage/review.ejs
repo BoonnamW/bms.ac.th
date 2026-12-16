@@ -1,0 +1,24 @@
+<%- include('../_head') %>
+<h1>ตรวจงาน · ปีการศึกษา <%= year.year %></h1>
+<%- include('_tabs') %>
+<% if (!queue.length) { %><p class="note ok">ไม่มีงานรอตรวจ</p><% } else { %>
+<div class="table-wrap"><table class="rtbl">
+  <thead><tr><th>ส่งเมื่อ</th><th>งาน</th><th>ของ</th><th class="right">ตรวจ</th></tr></thead>
+  <tbody>
+  <% queue.forEach(function (q) { %>
+  <tr>
+    <td class="nowrap"><%= q.submitted_at || q.updated_at %></td>
+    <td><a href="/entry/<%= q.node_id %>/<%= q.owner_id %>"><%= q.code %> <%= q.title %></a></td>
+    <td><%= q.owner_id ? q.owner_name + (q.dept ? ' (' + q.dept + ')' : '') : 'ผลระดับโรงเรียน' %></td>
+    <td class="right"><form method="post" action="/manage/review/<%= q.id %>" class="row inline-form">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <input name="note" placeholder="ความเห็น (จำเป็นเมื่อส่งกลับ)" maxlength="2000" aria-label="ความเห็น">
+      <button class="btn btn-sm" name="action" value="approve">ผ่าน</button>
+      <button class="btn btn-sm btn-ghost" name="action" value="return">ส่งกลับ</button>
+    </form></td>
+  </tr>
+  <% }) %>
+  </tbody>
+</table></div>
+<% } %>
+<%- include('../_foot') %>

@@ -2,6 +2,8 @@
 <h1><%= p.name %></h1>
 <p class="sub"><%= p.position || ROLES[p.role] %><%= p.dept ? ` · กลุ่ม${p.dept}` : '' %></p>
 <p><b>อีเมล:</b> <%= p.email %><br><b>บทบาท:</b> <%= ROLES[p.role] || p.role %><br><b>กลุ่มสาระ/ฝ่าย:</b> <%= p.dept || '—' %></p>
+<% if (apps.pqa) { %><h2>ระบบของโรงเรียน</h2>
+<p><a class="btn" href="/account/go/pqa">ระบบประกันคุณภาพการศึกษา (PQA)</a></p><% } %>
 <p class="muted">ข้อมูลผิด แจ้งผู้ดูแลระบบของโรงเรียนเพื่อแก้ไข</p>
 <p><a class="btn ghost" href="/account/logout">ออกจากระบบ</a></p>
 <%- include('_foot') %>

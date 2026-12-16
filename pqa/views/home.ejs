@@ -1,0 +1,41 @@
+<%- include('_head') %>
+<div class="hero">
+  <div>
+    <h1>สวัสดี <%= me.name %></h1>
+    <p class="muted"><%= me.position || '' %><%= me.dept ? ` · กลุ่ม${me.dept}` : '' %> · ปีการศึกษา <%= year.year %><% if (year.due_date) { %> · <b>กำหนดส่ง <%= thDate(year.due_date) %></b><% } %></p>
+  </div>
+</div>
+
+<section class="card">
+  <h2>งานของฉัน</h2>
+  <% if (!tasks.length) { %>
+  <p class="muted">ยังไม่มีงานที่ต้องกรอกในปีการศึกษานี้ (ผู้บริหารดูภาพรวมได้ที่แดชบอร์ด)</p>
+  <% } else { %>
+  <ul class="tasks">
+    <% tasks.forEach(function (t) { var s = t.entry ? t.entry.status : 'none'; %>
+    <li class="task">
+      <a href="/entry/<%= t.unit.id %>/<%= t.owner %>">
+        <b><%= t.unit.code %> <%= t.unit.title %></b>
+        <small class="muted"><%= t.unit.fill === 'self' ? 'ประเมินตนเอง' : 'ผู้รับผิดชอบประเด็น (ผลระดับโรงเรียน)' %></small>
+      </a>
+      <%- include('_status', { s: s }) %>
+      <% if (s === 'returned' && t.entry.review_note) { %><p class="note warn small">ผู้ตรวจส่งกลับ: <%= t.entry.review_note %></p><% } %>
+    </li>
+    <% }) %>
+  </ul>
+  <% } %>
+</section>
+
+<% if (p) { %>
+<section class="card">
+  <h2>ภาพรวมการส่งงาน</h2>
+  <div class="kpis">
+    <div class="kpi"><span>ส่งงานแล้วทั้งหมด</span><b><%= p.overallPct %>%</b><%- include('_bar', { value: p.overallPct }) %></div>
+    <div class="kpi"><span>ครูประเมินตนเอง</span><b><%= p.self.submitted + p.self.approved %>/<%= p.self.expected %></b><small>ตรวจผ่าน <%= p.self.approved %></small></div>
+    <div class="kpi"><span>ประเด็นที่มอบหมาย</span><b><%= p.assignedDone %>/<%= p.assigned.length %></b></div>
+    <div class="kpi"><span>รอตรวจ</span><b><%= p.pendingReview %></b><% if (me.is_admin) { %><small><a href="/manage/review<%= yq %>">ไปตรวจงาน →</a></small><% } %></div>
+  </div>
+  <p><a class="btn btn-ghost" href="/dashboard<%= yq %>">ดูแดชบอร์ด →</a></p>
+</section>
+<% } %>
+<%- include('_foot') %>

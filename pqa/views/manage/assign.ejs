@@ -1,0 +1,18 @@
+<%- include('../_head') %>
+<h1>ผู้รับผิดชอบประเด็น · ปีการศึกษา <%= year.year %></h1>
+<%- include('_tabs') %>
+<p class="muted">ผู้รับผิดชอบกรอกผลระดับโรงเรียนของประเด็นนั้น (มอบหมายได้หลายคน กรอกร่วมกันในฟอร์มเดียว) · กด Ctrl/⌘ ค้างเพื่อเลือกหลายคน</p>
+<% list.forEach(function (x) { var ids = x.owners.map(function (o) { return o.id; }); %>
+<section class="card" id="n<%= x.unit.id %>">
+  <h2><%= x.unit.code %> <%= x.unit.title %></h2>
+  <form method="post" action="/manage/assign/<%= x.unit.id %><%= yq %>" class="row">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <select name="users" multiple size="5" class="multi" aria-label="ผู้รับผิดชอบ <%= x.unit.code %>">
+      <% users.forEach(function (u) { %><option value="<%= u.id %>"<%= ids.includes(u.id) ? ' selected' : '' %>><%= u.name %><%= u.dept ? ' (' + u.dept + ')' : '' %></option><% }) %>
+    </select>
+    <button class="btn btn-sm">บันทึก</button>
+  </form>
+  <p class="small muted">ปัจจุบัน: <%= x.owners.map(function (o) { return o.name; }).join(', ') || 'ยังไม่ได้มอบหมาย' %> · <a href="/entry/<%= x.unit.id %>/0">เปิดฟอร์ม →</a></p>
+</section>
+<% }) %>
+<%- include('../_foot') %>

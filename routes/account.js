@@ -10,6 +10,7 @@ import rateLimit from 'express-rate-limit';
 import { db } from '../lib/db.js';
 import { token, safeEqual } from '../lib/helpers.js';
 import { siteOrigin } from '../lib/site.js';
+import { APPS } from '../lib/apps.js';
 import {
   DOMAIN, SESSION_MS, SSO_CLIENTS, PEOPLE_ROLES, personByEmail, personById, departments, claimable, publicPerson, clientOk,
   issueToken, peekToken, dropToken, startPersonSession, personSession, endPersonSession,
@@ -38,7 +39,7 @@ r.use(['/account', '/sso'], (req, res, next) => {
 
 r.get('/account', (req, res) => {
   if (!req.person) return res.redirect('/account/login?next=/account');
-  view(res, 'me', { title: 'บัญชีของฉัน', p: req.person });
+  view(res, 'me', { title: 'บัญชีของฉัน', p: req.person, apps: APPS });
 });
 
 r.get('/account/login', (req, res) => {
@@ -112,6 +113,15 @@ r.post('/account/request', loginLimiter, (req, res) => {
   db.prepare('INSERT OR IGNORE INTO access_requests (email, google_name, person_id, req_name, dept_id) VALUES (?,?,?,?,?)')
     .run(c.email, c.name, pid || null, pid ? null : reqName, pid ? null : dept);
   view(res, 'message', { title: 'ส่งคำขอแล้ว', msg: 'ผู้ดูแลระบบจะตรวจสอบและอนุมัติ จากนั้นเข้าสู่ระบบด้วยบัญชี Google ของโรงเรียนได้ทันที', back: '/account/login' });
+});
+
+// ระบบย่อยบน subdomain (เช่น pqa.bms.ac.th): ส่งรหัสใช้ครั้งเดียว (60 วินาที) ไปเปิดเซสชันที่โดเมนนั้น
+r.get('/account/go/:app', (req, res) => {
+  const origin = APPS[req.params.app];
+  if (!origin) return view(res, 'message', { title: 'ไม่พบระบบ', msg: 'ไม่พบระบบที่ต้องการ', tone: 'err' }, 404);
+  if (!req.person) return res.redirect(`/account/login?next=${encodeURIComponent(req.originalUrl)}`);
+  const to = /^\/(?![/\\])[\w\-/.?=&%]*$/.test(String(req.query.to || '')) ? String(req.query.to) : '/';
+  res.redirect(`${origin}/auth/handoff?t=${issueToken('go', { app: req.params.app, person_id: req.person.id, to }, 60e3)}`);
 });
 
 r.get('/account/logout', (req, res) => {

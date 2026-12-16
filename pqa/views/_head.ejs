@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title><%= title %> · ระบบประกันคุณภาพ</title>
+<link rel="icon" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/fonts.css?v=<%= v %>">
+<link rel="stylesheet" href="/css/app.css?v=<%= v %>">
+<link rel="stylesheet" href="/css/pqa.css?v=<%= v %>">
+<script src="/js/app.js?v=<%= v %>" defer></script>
+</head>
+<body>
+<header class="top no-print">
+  <a class="brand" href="/<%= yq %>"><img class="brand-logo" src="/img/school-logo-160.png" alt="ตราโรงเรียน" width="44" height="48"><span><b>ระบบประกันคุณภาพการศึกษา (PQA)</b><small><%= schoolName %></small></span></a>
+  <% if (me) { %>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">เมนู</button>
+  <nav id="nav">
+    <a href="/<%= yq %>" class="<%= path === '/' || path.startsWith('/entry') ? 'on' : '' %>">งานของฉัน</a>
+    <a href="/dashboard<%= yq %>" class="<%= path === '/dashboard' ? 'on' : '' %>">แดชบอร์ด</a>
+    <a href="/standards<%= yq %>" class="<%= path === '/standards' ? 'on' : '' %>">มาตรฐานและเกณฑ์</a>
+    <% if (me.is_admin) { %><a href="/manage<%= yq %>" class="<%= path.startsWith('/manage') ? 'on' : '' %>">จัดการ</a><% } %>
+    <form method="post" action="/logout" class="logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button type="submit" title="ออกจากระบบ"><%= me.name %> · ออก</button></form>
+  </nav>
+  <% } %>
+</header>
+<main class="wrap">
+<% if (me && years.length > 1) { %>
+<form class="year-pick no-print" method="get" action="<%= path %>">
+  <label>ปีการศึกษา <select name="y" data-autosubmit><% years.forEach(function (y) { %><option value="<%= y.year %>"<%= y.id === year.id ? ' selected' : '' %>><%= y.year %></option><% }) %></select></label>
+  <noscript><button class="btn btn-sm">ดู</button></noscript>
+</form>
+<% } %>

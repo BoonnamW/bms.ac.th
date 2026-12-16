@@ -28,9 +28,11 @@ export async function mockGoogle() {
   return { url: `http://127.0.0.1:${port}`, close: () => srv.close() };
 }
 
+// env: ค่าตัวแปร หรือฟังก์ชัน (port) => ค่าตัวแปร เมื่อค่าต้องใช้หมายเลขพอร์ต
 export async function startServer(env = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bms-test-'));
   const port = await freePort();
+  if (typeof env === 'function') env = env(port);
   const child = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', 'server.js'], {
     cwd: ROOT, env: { ...process.env, NODE_ENV: 'test', DATA_PATH: dir, PORT: String(port), ADMIN_PASSWORD: 'admin-pass-123', SITE_URL: '', ...env },
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -53,7 +55,10 @@ export function browser(base) {
     const headers = { ...(opts.headers || {}) };
     if (u.origin === new URL(base).origin && jar.size) headers.cookie = [...jar].map(([k, v]) => `${k}=${v}`).join('; ');
     let body = opts.body;
-    if (body && !(typeof body === 'string')) { body = new URLSearchParams(body).toString(); headers['content-type'] = 'application/x-www-form-urlencoded'; }
+    if (body && !(typeof body === 'string')) { // ค่าแบบรายการ (เลือกหลายรายการ) → ส่งชื่อซ้ำทีละค่า
+      const p = new URLSearchParams();
+      for (const [k, v] of Object.entries(body)) for (const x of [].concat(v)) p.append(k, x);
+      body = p.toString(); headers['content-type'] = 'application/x-www-form-urlencoded'; }
     const res = await fetch(u, { method: opts.method || (body ? 'POST' : 'GET'), headers, body, redirect: 'manual' });
     for (const c of res.headers.getSetCookie()) {
       const [kv] = c.split(';'); const i = kv.indexOf('=');

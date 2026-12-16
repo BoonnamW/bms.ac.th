@@ -1,0 +1,22 @@
+<%- include('../_head') %>
+<h1>เกณฑ์ระดับคุณภาพ · ปีการศึกษา <%= year.year %></h1>
+<%- include('_tabs') %>
+<section class="card">
+  <p class="muted">ระดับคุณภาพ 5 ระดับ (เรียงจากสูงไปต่ำ คะแนน 5 → 1) · <b>ค่าเฉลี่ยคะแนน</b> ใช้กับผลประเมินตนเองของครูและข้อที่มีข้อย่อย ·
+    <b>ร้อยละ</b> ใช้กับข้อที่กรอกเป็นร้อยละ (เช่น สมรรถนะพื้นฐาน) — ใส่ค่าต่ำสุดของแต่ละระดับ</p>
+  <form method="post" action="/manage/criteria<%= yq %>">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <table class="rtbl">
+      <thead><tr><th>คะแนน</th><th>ชื่อระดับ</th><th>ค่าเฉลี่ยตั้งแต่</th><th>ร้อยละตั้งแต่</th></tr></thead>
+      <tbody>
+      <% C.levels.forEach(function (n, i) { %>
+      <tr><td><%= 5 - i %></td><td><input name="levels" value="<%= n %>" required maxlength="40" aria-label="ชื่อระดับ <%= 5 - i %>"></td>
+        <td><% if (i < 4) { %><input name="avg_cuts" type="number" step="0.01" min="1" max="5" value="<%= C.avg_cuts[i] %>" required aria-label="ค่าเฉลี่ยขั้นต่ำ ระดับ <%= n %>"><% } else { %>ต่ำกว่านั้น<% } %></td>
+        <td><% if (i < 4) { %><input name="pct_cuts" type="number" step="0.01" min="0" max="100" value="<%= C.pct_cuts[i] %>" required aria-label="ร้อยละขั้นต่ำ ระดับ <%= n %>"><% } else { %>ต่ำกว่านั้น<% } %></td></tr>
+      <% }) %>
+      </tbody>
+    </table>
+    <p><button class="btn">บันทึกเกณฑ์</button></p>
+  </form>
+</section>
+<%- include('../_foot') %>

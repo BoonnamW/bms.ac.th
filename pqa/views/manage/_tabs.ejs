@@ -1,0 +1,5 @@
+<nav class="tabs no-print">
+  <% [['/manage', 'ภาพรวม'], ['/manage/review', 'ตรวจงาน'], ['/manage/tree', 'มาตรฐาน/ตัวชี้วัด'], ['/manage/criteria', 'เกณฑ์'], ['/manage/assign', 'ผู้รับผิดชอบ'], ['/manage/years', 'ปีการศึกษา'], ['/manage/users', 'ผู้ใช้'], ['/manage/audit', 'ประวัติ']].forEach(function (x) { %>
+  <a href="<%= x[0] %><%= yq %>" class="<%= path === x[0] || (x[0] === '/manage' && path === '/manage/') ? 'on' : '' %>"><%= x[1] %></a>
+  <% }) %>
+</nav>

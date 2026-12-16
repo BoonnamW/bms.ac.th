@@ -1,0 +1,21 @@
+<%- include('../_head') %>
+<h1>จัดการระบบ · ปีการศึกษา <%= year.year %></h1>
+<%- include('_tabs') %>
+<% if (notice) { %><p class="note ok"><%= notice %></p><% } %>
+<div class="kpis">
+  <div class="kpi"><span>ส่งงานแล้วทั้งหมด</span><b><%= p.overallPct %>%</b><%- include('../_bar', { value: p.overallPct }) %></div>
+  <div class="kpi"><span>รอตรวจ</span><b><%= queue.length %></b><small><a href="/manage/review<%= yq %>">ตรวจงาน →</a></small></div>
+  <div class="kpi"><span>ครูยังไม่ส่ง</span><b><%= p.self.missing.length %></b></div>
+  <div class="kpi"><span>ประเด็นยังไม่มีผู้รับผิดชอบ</span><b><%= p.assigned.filter(function (a) { return !a.owners.length; }).length %></b><small><a href="/manage/assign<%= yq %>">มอบหมาย →</a></small></div>
+</div>
+<section class="card">
+  <h2>รายชื่อครู</h2>
+  <p class="muted">ใช้รายชื่อบุคลากรชุดเดียวกับเว็บโรงเรียน — เพิ่มครู แก้ชื่อ กลุ่มสาระ บทบาท ที่ <a href="<%= siteUrl %>/admin/people">เว็บโรงเรียน → หลังบ้าน → บัญชีบุคลากร</a> แล้วมีผลที่นี่ทันที</p>
+</section>
+<% if (p.self.missing.length) { %>
+<section class="card">
+  <h2>ครูที่ยังไม่ส่งประเมินตนเอง (<%= p.self.missing.length %>)</h2>
+  <p><%= p.self.missing.map(function (x) { return x.name + (x.dept ? ' (' + x.dept + ')' : ''); }).join(' · ') %></p>
+</section>
+<% } %>
+<%- include('../_foot') %>
