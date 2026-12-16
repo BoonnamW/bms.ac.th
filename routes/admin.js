@@ -6,6 +6,7 @@ import rateLimit from 'express-rate-limit';
 import { db, getSettings } from '../lib/db.js';
 import { entities, settingsFields, colorFields, ROLES, canManage } from '../lib/entities.js';
 import { backupSummary, writeBackup } from '../lib/backup.js';
+import * as updater from '../lib/updater.js';
 import { SCHOOL_COLORS } from '../lib/seed.js';
 import { HOME_SECTIONS, homeLayout } from '../lib/home.js';
 import { sessionOf } from '../lib/session.js';
@@ -343,6 +344,48 @@ r.post('/backup', requireAuth, requireAdmin, csrfCheck, async (req, res, next) =
     console.error('สร้างไฟล์สำรองไม่สำเร็จ:', e);
     res.destroy(e); // ตัดการดาวน์โหลด เบราว์เซอร์จะแจ้งว่าไฟล์ไม่สมบูรณ์
   }
+});
+
+// ---------- อัปเดตเว็บจาก GitHub (เฉพาะผู้ดูแลระบบ) — ดู lib/updater.js ----------
+async function renderUpdate(req, res, extra = {}) {
+  const why = updater.unavailable();
+  let info = null, error = extra.error || '';
+  if (!why) {
+    try { info = await updater.check(req.query.refresh === '1'); } catch (e) { error ||= `ติดต่อ GitHub ไม่ได้: ${e.message}`; }
+  }
+  let notice = extra.notice || '';
+  const done = /^[0-9a-f]{40}$/.test(req.query.done || '') ? req.query.done : '';
+  if (done && !error) {
+    if (updater.RUNNING?.sha === done) notice = `✓ เว็บใช้งานรุ่น ${done.slice(0, 7)} แล้ว`;
+    else error = 'เว็บยังเป็นรุ่นเดิม — ระบบอาจยังเริ่มใหม่ไม่เสร็จ รอสักครู่แล้วโหลดหน้านี้ใหม่ (ถ้ายังไม่เปลี่ยน: DirectAdmin → Setup Node.js App → RESTART)';
+  }
+  res.status(extra.status || 200).render('admin/update', {
+    title: 'อัปเดตเว็บไซต์', why, info, error, notice, running: updater.RUNNING,
+    prev: why ? null : updater.previous(), staged: extra.staged || null, next: updater.NEXT, prevDir: updater.PREV, repo: updater.REPO,
+  });
+}
+// เว็บกลับมาพร้อมรุ่นใหม่แล้วหรือยัง (หน้า "กำลังเริ่มระบบใหม่" ถามทุก 2 วินาที)
+r.get('/update/status', requireAuth, requireAdmin, (req, res) => res.set('Cache-Control', 'no-store').json({ sha: updater.RUNNING?.sha || '' }));
+r.get('/update', requireAuth, requireAdmin, (req, res) => renderUpdate(req, res));
+// หน้า "กำลังเริ่มระบบใหม่" ต้องสร้างก่อนสลับโฟลเดอร์ (ดู lib/updater.js) แล้วส่ง → โปรเซสนี้ออกทันทีที่ส่งเสร็จ
+// Passenger เปิดโปรเซสใหม่ (โค้ดอีกรุ่น) เมื่อมีคำขอถัดไป
+const waitPage = (req, res, verb) => (version, sameDeps = true) => new Promise((ok, fail) =>
+  res.render('admin/update-wait', { title: 'อัปเดตเว็บไซต์', version, verb, npm: !sameDeps }, (e, html) => (e ? fail(e) : ok(html))));
+const sendAndRestart = (res, html) => {
+  res.on('finish', () => setTimeout(() => process.exit(0), 200));
+  res.set('Cache-Control', 'no-store').send(html);
+};
+r.post('/update', requireAuth, requireAdmin, csrfCheck, async (req, res) => {
+  let out;
+  try { out = await updater.update(waitPage(req, res, 'อัปเดต')); } catch (e) { return renderUpdate(req, res, { error: e.message, status: 500 }); }
+  if (out.status === 'same') return renderUpdate(req, res, { notice: 'เว็บเป็นรุ่นล่าสุดอยู่แล้ว' });
+  if (out.status === 'deps') return renderUpdate(req, res, { staged: out.version });
+  sendAndRestart(res, out.html);
+});
+r.post('/update/rollback', requireAuth, requireAdmin, csrfCheck, async (req, res) => {
+  let out;
+  try { out = await updater.rollback(waitPage(req, res, 'ย้อนกลับ')); } catch (e) { return renderUpdate(req, res, { error: e.message, status: 500 }); }
+  sendAndRestart(res, out.html);
 });
 
 // ---------- CRUD ทั่วไป ----------

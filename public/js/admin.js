@@ -6,6 +6,24 @@
     sbBtn.setAttribute('aria-expanded', String(open));
   });
 
+  // หลังกดอัปเดต/ย้อนกลับ: ถามทุก 2 วินาทีจนเว็บกลับมาด้วยรุ่นที่ต้องการ
+  // (404 = รุ่นที่ย้อนกลับไปยังไม่มีเมนูนี้ แปลว่าเริ่มระบบใหม่แล้วเช่นกัน)
+  const wait = document.querySelector('[data-update-wait]');
+  if (wait) {
+    const want = wait.dataset.updateWait, msg = wait.querySelector('[data-update-msg]'), t0 = Date.now();
+    const done = (text) => { msg.textContent = text; wait.classList.add('ok'); wait.querySelector('.upd-done')?.removeAttribute('hidden'); };
+    const tick = async () => {
+      try {
+        const r = await fetch('/admin/update/status', { cache: 'no-store', credentials: 'same-origin' });
+        if (r.status === 404) return done('✓ เริ่มระบบใหม่แล้ว (รุ่นนี้ไม่มีเมนูอัปเดตเว็บไซต์)');
+        if (r.ok && (await r.json()).sha === want) return done('✓ เว็บใช้งานรุ่นนี้แล้ว');
+      } catch { /* ระหว่างเริ่มระบบใหม่ เชื่อมต่อไม่ได้ชั่วคราว */ }
+      if (Date.now() - t0 > 120000) { msg.textContent = 'เว็บยังไม่กลับมา — เข้า DirectAdmin → Setup Node.js App → กด RESTART แล้วโหลดหน้านี้ใหม่'; return; }
+      setTimeout(tick, 2000);
+    };
+    setTimeout(tick, 3000);
+  }
+
   // ยืนยันก่อนลบ
   document.querySelectorAll('form[data-confirm]').forEach((f) =>
     f.addEventListener('submit', (e) => { if (!confirm(f.dataset.confirm)) e.preventDefault(); }));

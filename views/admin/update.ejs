@@ -1,0 +1,87 @@
+<%- include('_head') %>
+<%
+  var sh = function (s) { return s ? s.slice(0, 7) : ''; };
+  var when = function (iso) { var d = new Date(iso || ''); return isNaN(d) ? '' : d.toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Bangkok' }); };
+  var base = function (p) { return String(p).split('/').pop(); };
+%>
+<% if (error) { %><div class="alert err"><%= error %></div><% } %>
+<% if (notice) { %><div class="alert ok"><%= notice %></div><% } %>
+<% if (why) { %>
+<section class="panel">
+  <h3>อัปเดตเว็บจาก GitHub</h3>
+  <div class="alert err"><%= why %></div>
+</section>
+<% } else { %>
+<% if (staged) { %>
+<section class="panel upd-staged">
+  <h3>รุ่นใหม่ต้องติดตั้งแพ็กเกจเพิ่ม: ทำต่ออีก 4 ขั้น</h3>
+  <p>ระบบดาวน์โหลดรุ่น <code><%= sh(staged.sha) %></code> ไว้ที่โฟลเดอร์ <code><%= base(next) %></code> แล้ว
+    แต่รุ่นนี้ใช้แพ็กเกจต่างจากเดิม จึงยังไม่สลับให้อัตโนมัติ</p>
+  <ol>
+    <li>DirectAdmin → Setup Node.js App → กด <b>STOP APP</b></li>
+    <li>File Manager (โฟลเดอร์บนสุด) เปลี่ยนชื่อ: <code><%= base(prevDir) %></code> → <code><%= base(prevDir) %>-<i>เลขที่ยังไม่มี</i></code> ·
+      <code><%= base(prevDir).replace(/-prev$/, '') %></code> → <code><%= base(prevDir) %></code> ·
+      <code><%= base(next) %></code> → <code><%= base(prevDir).replace(/-prev$/, '') %></code></li>
+    <li>กด <b>Run NPM Install</b></li>
+    <li>กด <b>START APP</b></li>
+  </ol>
+</section>
+<% } %>
+<div class="dash2">
+  <section class="panel">
+    <h3>รุ่นที่ใช้อยู่</h3>
+    <% if (running) { %>
+      <p class="upd-ver"><code><%= sh(running.sha) %></code> <span class="muted"><%= when(running.date) %></span></p>
+      <% if (running.subject) { %><p class="muted"><%= running.subject %></p><% } %>
+    <% } else { %>
+      <p class="muted">ไม่ทราบรุ่น (ติดตั้งจากไฟล์ ZIP ก่อนมีระบบนี้) — อัปเดตครั้งแรกแล้วระบบจะรู้รุ่นเอง</p>
+    <% } %>
+    <% if (info) { %>
+      <% if (info.upToDate) { %>
+        <div class="alert ok">✓ เป็นรุ่นล่าสุดแล้ว</div>
+      <% } else { %>
+        <div class="alert upd-new">มีรุ่นใหม่บน GitHub: <code><%= sh(info.latest.sha) %></code> <%= when(info.latest.date) %></div>
+        <form method="post" action="/admin/update" data-confirm="อัปเดตเว็บเป็นรุ่นล่าสุด?&#10;ระบบจะตรวจรุ่นใหม่ก่อนใช้จริง แล้วเว็บจะหยุดประมาณ 10–30 วินาทีระหว่างเริ่มระบบใหม่">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <button class="btn">⬆ อัปเดตเป็นรุ่นล่าสุด</button>
+        </form>
+      <% } %>
+      <p class="muted">ดึงจาก github.com/<%= repo %> (branch <code><%= info.branch %></code>) · <a href="/admin/update?refresh=1">ตรวจอีกครั้ง</a></p>
+    <% } %>
+    <ul class="todo">
+      <li>ระบบตรวจรุ่นใหม่กับ<b>สำเนา</b>ฐานข้อมูลก่อน ไม่ผ่าน = ไม่เปลี่ยนอะไร</li>
+      <li>ข้อมูลเว็บ (ข่าว รูป ผู้ใช้ การตั้งค่า) อยู่ในโฟลเดอร์ข้อมูลแยก ไม่ถูกแตะ</li>
+      <li>ก่อนอัปเดต ควร<a href="/admin/backup">ดาวน์โหลดไฟล์สำรอง</a>ไว้ก่อน</li>
+    </ul>
+  </section>
+  <section class="panel">
+    <h3>มีอะไรใหม่</h3>
+    <% if (!info) { %>
+      <p class="muted">ยังดึงรายการจาก GitHub ไม่ได้</p>
+    <% } else if (!info.newer.length) { %>
+      <p class="muted">ไม่มีรายการใหม่</p>
+    <% } else { %>
+      <ol class="upd-list">
+        <% info.newer.forEach(function (c) { %>
+        <li><b><%= c.subject || sh(c.sha) %></b><small><code><%= sh(c.sha) %></code> · <%= when(c.date) %></small></li>
+        <% }) %>
+      </ol>
+      <% if (info.more) { %><p class="muted">และรายการก่อนหน้านี้</p><% } %>
+    <% } %>
+  </section>
+</div>
+<section class="panel">
+  <h3>ย้อนกลับรุ่นก่อนหน้า</h3>
+  <% if (!prev) { %>
+    <p class="muted">ยังไม่มีรุ่นก่อนหน้าที่เก็บไว้</p>
+  <% } else { %>
+    <p>รุ่นที่เก็บไว้: <% if (prev.version) { %><code><%= sh(prev.version.sha) %></code> <span class="muted"><%= when(prev.version.date) %></span><% } else { %>รุ่นก่อนหน้า (ไม่ทราบเลขรุ่น)<% } %></p>
+    <% if (!prev.sameDeps) { %><p class="muted">รุ่นนั้นใช้แพ็กเกจต่างจากรุ่นนี้ — ย้อนกลับแล้วให้กด Run NPM Install และ RESTART ใน DirectAdmin</p><% } %>
+    <form method="post" action="/admin/update/rollback" data-confirm="ย้อนกลับไปรุ่นก่อนหน้า?&#10;เว็บจะหยุดประมาณ 10–30 วินาที (กดซ้ำภายหลัง = กลับมารุ่นปัจจุบัน)">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <button class="btn ghost">↩ ย้อนกลับไปรุ่นนี้</button>
+    </form>
+  <% } %>
+</section>
+<% } %>
+<%- include('_foot') %>

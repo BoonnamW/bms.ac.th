@@ -1,0 +1,11 @@
+<%- include('_head', { refreshTo: '/admin/update' + (version && version.sha ? '?done=' + version.sha : '') }) %>
+<section class="panel upd-wait" data-update-wait="<%= version && version.sha || '' %>">
+  <h3><%= verb %>แล้ว กำลังเริ่มระบบใหม่</h3>
+  <p data-update-msg>รอสักครู่ ไม่ต้องปิดหน้านี้ — หน้าจะกลับไปที่เมนูอัปเดตเองเพื่อบอกผล</p>
+  <% if (typeof npm !== 'undefined' && npm) { %>
+  <div class="alert err">รุ่นนี้ใช้แพ็กเกจต่างจากรุ่นที่เพิ่งใช้ — เข้า DirectAdmin → Setup Node.js App → กด Run NPM Install แล้ว RESTART</div>
+  <% } %>
+  <% if (version) { %><p class="muted">รุ่น <code><%= version.sha.slice(0, 7) %></code><% if (version.subject) { %> · <%= version.subject %><% } %></p><% } %>
+  <p class="upd-done" hidden><a class="btn" href="/" target="_blank" rel="noopener">ดูหน้าเว็บ ↗</a> <a class="btn ghost" href="/admin/update">กลับหน้าอัปเดต</a></p>
+</section>
+<%- include('_foot') %>

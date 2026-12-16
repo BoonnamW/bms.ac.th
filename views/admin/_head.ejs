@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <title><%= title %> | หลังบ้าน</title>
+  <% if (typeof refreshTo !== 'undefined' && refreshTo) { %><meta http-equiv="refresh" content="12;url=<%= refreshTo %>"><% } %>
   <link rel="stylesheet" href="/css/fonts.css?v=<%= v %>">
   <link rel="stylesheet" href="/theme.css?v=<%= themeV %>">
   <link rel="stylesheet" href="/css/admin.css?v=<%= v %>">
@@ -34,6 +35,7 @@
     <a href="/admin/settings" class="<%= path.startsWith('/admin/settings') ? 'on' : '' %>">ตั้งค่าเว็บไซต์</a>
     <a href="/admin/users" class="<%= path.startsWith('/admin/users') ? 'on' : '' %>">ผู้ใช้งาน</a>
     <a href="/admin/backup" class="<%= path.startsWith('/admin/backup') ? 'on' : '' %>">สำรองข้อมูล</a>
+    <a href="/admin/update" class="<%= path.startsWith('/admin/update') ? 'on' : '' %>">อัปเดตเว็บไซต์</a>
     <% } %>
     <a href="/admin/password" class="<%= path.startsWith('/admin/password') ? 'on' : '' %>">เปลี่ยนรหัสผ่าน</a>
   </nav>
