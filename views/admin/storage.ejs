@@ -6,8 +6,6 @@
   var badge = { keep: 'ห้ามลบ', ask: 'ถามก่อน', ok: 'ลบได้' };
   var crumbs = rel ? rel.split('/') : [];
 %>
-<% if (error) { %><div class="alert err"><%= error %></div><% } %>
-<% if (notice) { %><div class="alert ok"><%= notice %></div><% } %>
 <% if (running) { %>
 <div class="alert upd-new">กำลังสแกน… อ่านแล้ว <%= n(running.seen) %> ไฟล์ (หน้านี้โหลดใหม่เองทุก 12 วินาที — ใช้เวลาประมาณ 1–5 นาที)</div>
 <% } %>
@@ -28,48 +26,13 @@
     <p class="muted"><code><%= result.wp.dir %></code></p>
     <div class="st-bar big"><span class="keep" data-w="<%= wt ? (result.wp.used.s / wt * 100).toFixed(1) : 0 %>"></span></div>
     <ul class="todo">
-      <li>ทั้งหมด <b><%= fmt(wt + (result.wp.other ? result.wp.other.s : 0)) %></b></li>
+      <li>ทั้งหมด <b><%= fmt(wt) %></b> (<%= n(result.wp.used.f + result.wp.unused.f) %> ไฟล์)</li>
       <li>เว็บใหม่ยังใช้ <b><%= fmt(result.wp.used.s) %></b> (<%= n(result.wp.used.f) %> ไฟล์) — ห้ามลบ</li>
-      <li>รูป/เอกสารที่ไม่มีหน้าไหนใช้แล้ว <b><%= fmt(result.wp.unused.s) %></b> (<%= n(result.wp.unused.f) %> ไฟล์)</li>
-      <% if (result.wp.other) { %><li class="muted">ไฟล์ระบบของ WordPress และไฟล์ที่อัปโหลดหลัง 1 ต.ค. 2569 <%= fmt(result.wp.other.s) %> — ไม่แตะ</li><% } %>
+      <li>ไม่มีหน้าไหนใช้แล้ว <b><%= fmt(result.wp.unused.s) %></b> (<%= n(result.wp.unused.f) %> ไฟล์)</li>
     </ul>
   </section>
   <% } %>
 </div>
-<% if ((result.wp && result.wp.unused && result.wp.unused.f) || (result.copy && result.copy.dup.f)) { %>
-<section class="panel st-clean">
-  <h3>เก็บกวาดพื้นที่</h3>
-  <% if (result.copy && result.copy.dup.f) { %>
-  <div class="st-step">
-    <h4>1) สำเนารูปเดิมที่ซ้ำใน <code><%= result.copy.dir %></code> — <%= fmt(result.copy.dup.s) %> (<%= n(result.copy.dup.f) %> ไฟล์)</h4>
-    <p>ไฟล์ชุดเดียวกันชื่อเดียวกันขนาดเท่ากันมีอยู่ในโฟลเดอร์รูปเดิมแล้ว และเว็บอ่านจากโฟลเดอร์นั้นก่อน — <b>หน้าเว็บไม่กระทบ</b>
-      <% if (result.copy.uniq.f) { %>(ไฟล์ที่ไม่ซ้ำ <%= n(result.copy.uniq.f) %> ไฟล์ เก็บไว้ตามเดิม)<% } %></p>
-    <form method="post" action="/admin/storage/clean" data-confirm="ลบสำเนาที่ซ้ำ <%= fmt(result.copy.dup.s) %>?&#10;หน้าเว็บไม่กระทบ — ไฟล์ตัวจริงยังอยู่ในโฟลเดอร์รูปเดิม">
-      <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="what" value="dups">
-      <button class="btn" <%= running ? 'disabled' : '' %>>🗑 ลบสำเนาที่ซ้ำ</button>
-    </form>
-  </div>
-  <% } %>
-  <% if (result.wp && result.wp.unused && result.wp.unused.f) { %>
-  <div class="st-step">
-    <h4><%= result.copy && result.copy.dup.f ? '2' : '1' %>) รูป/เอกสารเดิมที่ไม่มีหน้าไหนใช้ — <%= fmt(result.wp.unused.s) %> (<%= n(result.wp.unused.f) %> ไฟล์)</h4>
-    <p>เว็บใหม่ไม่กระทบ — แต่หน้าเก่าใน WordPress เดิม และลิงก์ไฟล์เก่าที่เคยแชร์ไว้จะเปิดไฟล์เหล่านี้ไม่ได้ ·
-      ดาวน์โหลดเก็บ (เช่น ไว้ใน Google Drive ตั้งค่าการเข้าถึงเป็น <b>จำกัด</b>) <b>ให้ครบทุกส่วน</b>ก่อนลบ</p>
-    <div class="st-zips">
-      <% for (var i = 1; i <= (result.wp.parts || 1); i++) { %>
-      <form method="post" action="/admin/storage/zip"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="part" value="<%= i %>">
-        <button class="btn ghost">⬇ ZIP ส่วนที่ <%= i %>/<%= result.wp.parts || 1 %></button></form>
-      <% } %>
-    </div>
-    <form method="post" action="/admin/storage/clean" class="st-del" data-confirm="ลบรูป/เอกสารเดิมที่ไม่มีหน้าไหนใช้ <%= fmt(result.wp.unused.s) %>?&#10;ลบแล้วกู้คืนจากโฮสต์ไม่ได้ — ต้องใช้ไฟล์ ZIP ที่ดาวน์โหลดไว้">
-      <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="what" value="unused">
-      <label><input type="checkbox" name="saved" value="1" required> เก็บไฟล์ ZIP ครบทุกส่วนแล้ว</label>
-      <button class="btn" <%= running ? 'disabled' : '' %>>🗑 ลบไฟล์เหล่านี้ออกจากโฮสต์</button>
-    </form>
-  </div>
-  <% } %>
-</section>
-<% } %>
 <section class="panel">
   <h3 class="st-crumbs"><a href="/admin/storage"><%= result.tree.n %></a><% crumbs.forEach(function (c, i) { %> / <a href="/admin/storage?p=<%= encodeURIComponent(crumbs.slice(0, i + 1).join('/')) %>"><%= c %></a><% }) %></h3>
   <% if (!node) { %><p class="muted">ไม่พบโฟลเดอร์นี้ในผลสแกน</p><% } else { %>
@@ -96,7 +59,7 @@
   <h3>ไฟล์ใหญ่ที่สุด <%= result.top.length %> ไฟล์</h3>
   <table class="st-table">
     <tbody>
-    <% result.top.forEach(function (f) { var h = f.w === 'unused' ? { note: 'ไฟล์เดิมที่ไม่มีหน้าไหนใช้แล้ว (เก็บกวาดได้ด้านบน)', level: 'ask' } : f.w === 'used' ? { note: 'ไฟล์เดิมที่เว็บใหม่ยังใช้', level: 'keep' } : f.w === 'other' ? { note: 'ไฟล์เดิมที่ระบบไม่แตะ (ไฟล์ระบบ/เพิ่งอัปโหลด)', level: '' } : hint(f.p); %>
+    <% result.top.forEach(function (f) { var h = f.w === 'unused' ? { note: 'รูปเดิมที่ไม่มีหน้าไหนใช้แล้ว', level: 'ask' } : f.w === 'used' ? { note: 'รูปเดิมที่เว็บใหม่ยังใช้', level: 'keep' } : hint(f.p); %>
       <tr><td class="st-path"><%= f.p %></td><td class="r"><%= fmt(f.s) %></td><td><% if (h.level) { %><span class="st-badge <%= h.level %>"><%= badge[h.level] %></span> <% } %><%= h.note %></td></tr>
     <% }) %>
     </tbody>
