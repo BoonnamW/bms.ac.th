@@ -24,6 +24,9 @@
     setTimeout(tick, 3000);
   }
 
+  // แถบขนาด (หน้าพื้นที่บนโฮสต์): ความกว้างจาก data-w — CSP ไม่อนุญาต style ในแท็ก
+  document.querySelectorAll('[data-w]').forEach((el) => { el.style.width = `${Math.max(0, Math.min(100, Number(el.dataset.w) || 0))}%`; });
+
   // ยืนยันก่อนลบ
   document.querySelectorAll('form[data-confirm]').forEach((f) =>
     f.addEventListener('submit', (e) => { if (!confirm(f.dataset.confirm)) e.preventDefault(); }));

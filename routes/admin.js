@@ -7,6 +7,7 @@ import { db, getSettings } from '../lib/db.js';
 import { entities, settingsFields, colorFields, ROLES, canManage } from '../lib/entities.js';
 import { backupSummary, writeBackup } from '../lib/backup.js';
 import * as updater from '../lib/updater.js';
+import * as storage from '../lib/storage.js';
 import { SCHOOL_COLORS } from '../lib/seed.js';
 import { HOME_SECTIONS, homeLayout } from '../lib/home.js';
 import { sessionOf } from '../lib/session.js';
@@ -344,6 +345,19 @@ r.post('/backup', requireAuth, requireAdmin, csrfCheck, async (req, res, next) =
     console.error('สร้างไฟล์สำรองไม่สำเร็จ:', e);
     res.destroy(e); // ตัดการดาวน์โหลด เบราว์เซอร์จะแจ้งว่าไฟล์ไม่สมบูรณ์
   }
+});
+
+// ---------- พื้นที่บนโฮสต์ (เฉพาะผู้ดูแลระบบ) — สแกนขนาดโฟลเดอร์เบื้องหลัง ดู lib/storage.js ----------
+r.get('/storage', requireAuth, requireAdmin, (req, res) => {
+  if (!storage.status().result && !storage.status().running) storage.startScan(); // เปิดครั้งแรก = เริ่มสแกนเลย
+  const { running, result } = storage.status();
+  const rel = String(req.query.p || '').split('/').filter((s) => s && s !== '.' && s !== '..').join('/');
+  const node = result ? storage.nodeAt(rel) : null;
+  res.render('admin/storage', { title: 'พื้นที่บนโฮสต์', running, result, rel, node: node || result?.tree || null, hint: storage.hint });
+});
+r.post('/storage/scan', requireAuth, requireAdmin, csrfCheck, (req, res) => {
+  storage.startScan();
+  res.redirect(303, '/admin/storage');
 });
 
 // ---------- อัปเดตเว็บจาก GitHub (เฉพาะผู้ดูแลระบบ) — ดู lib/updater.js ----------
